@@ -93,6 +93,15 @@ Starting the app with `--demo` (or `.\Run.ps1 -Demo`) shows a made-up network of
 
 Users can also refresh their own copy at any time from **Tools → Update vendor database**.
 
+### Releasing
+
+Releases are built by GitHub Actions (`.github/workflows/release.yml`):
+
+1. Add a `### vX.Y.Z` section under **What's New** in this README and push it.
+2. Open **Actions → Release → Run workflow** and enter the version (e.g. `v1.0.1`).
+
+The workflow tags the commit, builds the self-contained exe on Windows, zips it with this README as `Network-Scanner-vX.Y.Z-windows-x64.zip`, and publishes the release using that What's New section as the notes.
+
 ## Your data
 
 Everything the app saves stays on your PC, in `%LOCALAPPDATA%\NetworkScanner`:
