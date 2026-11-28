@@ -1,0 +1,86 @@
+name: Release
+
+# Run from the Actions tab (Run workflow) and enter a version like v1.0.1.
+# Creates the tag, builds the self-contained exe, zips it with the README and publishes the release.
+# Release notes come from the matching "### vX.Y.Z" section under "## What's New" in README.md.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to release (e.g. v1.0.0)'
+        required: true
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Create and push tag
+        run: |
+          git tag ${{ inputs.version }}
+          git push origin ${{ inputs.version }}
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Publish self-contained single-file exe
+        shell: pwsh
+        run: |
+          $ver = "${{ inputs.version }}".TrimStart('v')
+          dotnet publish NetworkScanner\NetworkScanner.csproj -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true `
+            -p:IncludeAllContentForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true `
+            -p:DebugType=none `
+            -p:Version=$ver `
+            -o publish
+
+      - name: Package release zip
+        shell: pwsh
+        run: |
+          $zipName = "Network-Scanner-${{ inputs.version }}-windows-x64.zip"
+          Compress-Archive -Path publish\NetworkScanner.exe, README.md -DestinationPath $zipName -Force
+          echo "ZIP_NAME=$zipName" >> $env:GITHUB_ENV
+
+      - name: Build release notes
+        shell: pwsh
+        run: |
+          $ver = "${{ inputs.version }}"
+          $out = @("### What's new in $ver", "")
+          $on = $false
+          foreach ($l in Get-Content README.md) {
+            if ($l -match '^### ') { $on = ($l.Trim() -eq "### $ver"); continue }
+            if ($l -match '^## ' -and $on) { break }
+            if ($on) { $out += $l }
+          }
+          $out += @(
+            '',
+            'Pre-built Windows binary for Network Scanner. Source code is in the repository.',
+            '',
+            '### Installation',
+            "1. Download ``Network-Scanner-$ver-windows-x64.zip``",
+            '2. Extract and run `NetworkScanner.exe`. No installer and no .NET install needed.',
+            '',
+            '### Requirements',
+            '- Windows 10/11 x64',
+            '',
+            '### Usage',
+            '- Scan your network, label devices with an owner, location and name, and watch for MAC change alerts.',
+            '- Windows may show a SmartScreen warning because the exe is not code-signed: choose **More info → Run anyway**.'
+          )
+          $out | Set-Content -Path release-notes.md -Encoding utf8
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.version }}
+          name: "Network Scanner ${{ inputs.version }}"
+          body_path: release-notes.md
+          files: ${{ env.ZIP_NAME }}
