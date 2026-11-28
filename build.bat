@@ -5,11 +5,21 @@ rem Requires the .NET 9 SDK: https://dotnet.microsoft.com/download/dotnet/9.0
 setlocal
 cd /d "%~dp0"
 
+rem -- the .NET 9 SDK: if it is missing, offer to install it with winget --
+dotnet --list-sdks 2>nul | findstr /b "9." >nul
+if errorlevel 1 if not defined CI (
+    echo The .NET 9 SDK was not found.
+    choice /m "Install it now with winget"
+    if not errorlevel 2 winget install -e --id Microsoft.DotNet.SDK.9 --accept-package-agreements --accept-source-agreements
+    set "PATH=%ProgramFiles%\dotnet;%PATH%"
+)
+
+
 where dotnet >nul 2>&1
 if errorlevel 1 (
     echo The .NET 9 SDK was not found. Install it from:
     echo   https://dotnet.microsoft.com/download/dotnet/9.0
-    pause
+    if not defined CI pause
     exit /b 1
 )
 
@@ -23,7 +33,7 @@ dotnet publish NetworkScanner\NetworkScanner.csproj -c Release -r win-x64 --self
 if errorlevel 1 (
     echo.
     echo Build failed.
-    pause
+    if not defined CI pause
     exit /b 1
 )
 
