@@ -1,0 +1,33 @@
+<Window x:Class="NetworkScanner.AboutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="About Network Scanner"
+        Icon="/Assets/AppIcon.ico"
+        SizeToContent="WidthAndHeight"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        Foreground="{DynamicResource ControlForegroundBrush}">
+    <StackPanel Margin="24,20" MinWidth="380" MaxWidth="520">
+        <StackPanel Orientation="Horizontal">
+            <Image Source="/Assets/AppIcon.ico" Width="40" Height="40" Margin="0,0,14,0" VerticalAlignment="Center"/>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Network Scanner" FontSize="20" FontWeight="SemiBold"/>
+                <TextBlock x:Name="VersionText" Foreground="{DynamicResource SubtleTextBrush}"/>
+            </StackPanel>
+        </StackPanel>
+
+        <TextBlock Margin="0,16,0,0" TextWrapping="Wrap"
+                   Text="Finds the devices on your local network and keeps your own labels for them."/>
+        <TextBlock x:Name="AuthorText" Margin="0,10,0,0"/>
+
+        <TextBlock Margin="0,16,0,2" Text="Data folder" FontWeight="SemiBold"/>
+        <TextBlock x:Name="DataFolderText" TextWrapping="Wrap" Foreground="{DynamicResource SubtleTextBrush}"/>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button Content="Open data folder" Margin="0,0,8,0" Click="OpenDataFolder_OnClick"/>
+            <Button Content="Close" IsDefault="True" IsCancel="True" Click="Close_OnClick"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

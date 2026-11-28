@@ -1,0 +1,21 @@
+# Build output
+bin/
+obj/
+publish/
+.vs/
+*.user
+*.suo
+NetworkScanner.exe
+*.zip
+
+# Temporary download from Data/update-oui.ps1
+NetworkScanner/Data/oui.csv
+
+# Personal data: never publish (real device labels, MACs, notes)
+user-data-backup/
+readme.txt
+
+# Local tooling
+.cursor/
+graphify-out/
+CLAUDE.md
