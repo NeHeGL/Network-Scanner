@@ -121,3 +121,9 @@ Files are written safely (a complete new copy replaces the old one), and a damag
 - The app only sees devices that answer during a scan. A device your router lists may be asleep; try Deep scan or wake it up.
 - Many phones use a private (randomised) MAC per Wi-Fi network, so their labels may not carry over if the MAC changes.
 - Scan only networks you own or have permission to scan.
+
+## License
+
+Licensed under the **GNU General Public License v3.0** (GPL-3.0). Free to use and change; if you share a modified version, you must share its source under the same license. See [LICENSE](LICENSE).
+
+© 2026 Jeff Molofee
