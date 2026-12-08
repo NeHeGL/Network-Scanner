@@ -59,6 +59,22 @@ public static class MacVendorLookup
             }
         }
 
+        // Fall back to the copy built into the program.
+        try
+        {
+            using var stream = typeof(MacVendorLookup).Assembly.GetManifestResourceStream("oui-vendors.json");
+            if (stream is not null)
+            {
+                var data = JsonSerializer.Deserialize<OuiFile>(stream);
+                if (data?.ByPrefix is { Count: > 0 })
+                    return new Dictionary<string, string>(data.ByPrefix, StringComparer.OrdinalIgnoreCase);
+            }
+        }
+        catch
+        {
+            // No vendor names then.
+        }
+
         return null;
     }
 

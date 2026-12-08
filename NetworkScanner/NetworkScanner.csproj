@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
-    <Version>1.1.1</Version>
+    <Version>1.1.2</Version>
     <Product>Network Scanner</Product>
     <Authors>Jeff Molofee</Authors>
     <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
@@ -19,8 +19,8 @@
 
   <ItemGroup>
     <Resource Include="Assets\AppIcon.ico" />
-    <Content Include="Assets\AppIcon.ico" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="Data\oui-vendors.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Built into the program so the single-file exe carries the vendor list without extracting files -->
+    <EmbeddedResource Include="Data\oui-vendors.json" LogicalName="oui-vendors.json" />
   </ItemGroup>
 
 </Project>

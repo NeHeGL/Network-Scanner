@@ -26,7 +26,7 @@ if errorlevel 1 (
 echo Building Network Scanner (Release, self-contained single file)...
 dotnet publish NetworkScanner\NetworkScanner.csproj -c Release -r win-x64 --self-contained true ^
     -p:PublishSingleFile=true ^
-    -p:IncludeAllContentForSelfExtract=true ^
+    -p:IncludeNativeLibrariesForSelfExtract=true ^
     -p:EnableCompressionInSingleFile=true ^
     -p:DebugType=none ^
     -o publish -nologo -v quiet

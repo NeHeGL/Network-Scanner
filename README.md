@@ -26,6 +26,10 @@ Your router's device list is usually a wall of cryptic host names, MAC addresses
 
 ## What's New
 
+### v1.1.2
+
+- The program now loads its libraries in memory at startup instead of unpacking them to disk first, and the built-in MAC vendor list is read from inside the `.exe`.
+
 ### v1.1.1
 
 - Updated from .NET 9 to .NET 10 LTS. .NET 9 support ended on 2026-11-10; the `.exe` is still self-contained, so there is nothing new to install.
