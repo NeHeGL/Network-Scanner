@@ -34,7 +34,7 @@ Your router's device list is usually a wall of cryptic host names, MAC addresses
 
 - **Windows 10 or 11**
 - No .NET install needed for the release `.exe` (it's self-contained)
-- To build from source: the [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
+- To build from source: the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 
 ## Download
 
@@ -52,7 +52,7 @@ Windows may show a SmartScreen warning the first time because the exe isn't code
 
 ## Build from source
 
-You need the [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0) (`dotnet --version` should print 9.x).
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (`dotnet --version` should print 10.x).
 
 ### Build the release `.exe`
 

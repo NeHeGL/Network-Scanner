@@ -1,24 +1,24 @@
 @echo off
 rem Builds NetworkScanner.exe: one self-contained file, no .NET install needed to run it.
-rem Requires the .NET 9 SDK: https://dotnet.microsoft.com/download/dotnet/9.0
+rem Requires the .NET 10 SDK: https://dotnet.microsoft.com/download/dotnet/10.0
 
 setlocal
 cd /d "%~dp0"
 
-rem -- the .NET 9 SDK: if it is missing, offer to install it with winget --
-dotnet --list-sdks 2>nul | findstr /b "9." >nul
+rem -- the .NET 10 SDK: if it is missing, offer to install it with winget --
+dotnet --list-sdks 2>nul | findstr /b "10." >nul
 if errorlevel 1 if not defined CI (
-    echo The .NET 9 SDK was not found.
+    echo The .NET 10 SDK was not found.
     choice /m "Install it now with winget"
-    if not errorlevel 2 winget install -e --id Microsoft.DotNet.SDK.9 --accept-package-agreements --accept-source-agreements
+    if not errorlevel 2 winget install -e --id Microsoft.DotNet.SDK.10 --accept-package-agreements --accept-source-agreements
     set "PATH=%ProgramFiles%\dotnet;%PATH%"
 )
 
 
 where dotnet >nul 2>&1
 if errorlevel 1 (
-    echo The .NET 9 SDK was not found. Install it from:
-    echo   https://dotnet.microsoft.com/download/dotnet/9.0
+    echo The .NET 10 SDK was not found. Install it from:
+    echo   https://dotnet.microsoft.com/download/dotnet/10.0
     if not defined CI pause
     exit /b 1
 )

@@ -298,12 +298,15 @@
                                     IsReadOnly="True"/>
                 <DataGridTextColumn x:Name="ColOwner" Header="Owner"
                                     Binding="{Binding Owner, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                    EditingElementStyle="{StaticResource GridCellEditingTextBox}"
                                     IsReadOnly="False"/>
                 <DataGridTextColumn x:Name="ColLocation" Header="Location"
                                     Binding="{Binding Location, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                    EditingElementStyle="{StaticResource GridCellEditingTextBox}"
                                     IsReadOnly="False"/>
                 <DataGridTextColumn x:Name="ColName" Header="Custom Name" MinWidth="100"
                                     Binding="{Binding CustomName, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                    EditingElementStyle="{StaticResource GridCellEditingTextBox}"
                                     IsReadOnly="False"/>
                 <DataGridTextColumn x:Name="ColHostName" Header="Host name" Binding="{Binding HostName}" IsReadOnly="True"/>
                 <DataGridTextColumn x:Name="ColNetBios" Header="NetBIOS" Binding="{Binding NetBiosName}" IsReadOnly="True"/>

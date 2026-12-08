@@ -5,7 +5,7 @@ param([switch]$Demo)
 $ErrorActionPreference = "Stop"
 $root = $PSScriptRoot
 $project = Join-Path $root "NetworkScanner\NetworkScanner.csproj"
-$exe = Join-Path $root "NetworkScanner\bin\Release\net9.0-windows\NetworkScanner.exe"
+$exe = Join-Path $root "NetworkScanner\bin\Release\net10.0-windows\NetworkScanner.exe"
 
 dotnet build $project -c Release | Out-Null
 $launchArgs = @()

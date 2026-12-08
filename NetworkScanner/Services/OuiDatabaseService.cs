@@ -24,10 +24,10 @@ public static class OuiDatabaseService
         _ = await reader.ReadLineAsync(cancellationToken);
         var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
-        while (!reader.EndOfStream)
+        string? line;
+        while ((line = await reader.ReadLineAsync(cancellationToken)) is not null)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var line = await reader.ReadLineAsync(cancellationToken);
             if (string.IsNullOrWhiteSpace(line))
                 continue;
 
