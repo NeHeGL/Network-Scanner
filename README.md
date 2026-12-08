@@ -26,6 +26,11 @@ Your router's device list is usually a wall of cryptic host names, MAC addresses
 
 ## What's New
 
+### v1.1.1
+
+- Updated from .NET 9 to .NET 10 LTS. .NET 9 support ended on 2026-11-10; the `.exe` is still self-contained, so there is nothing new to install.
+- Text you type into the Owner, Location and Custom Name cells now uses the theme colours instead of black.
+
 ### v1.0.0
 
 - First public release.
