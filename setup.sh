@@ -2,6 +2,7 @@
 # Network Scanner: setup for Linux and macOS. "sh setup.sh" for the menu, or name what you want: sh setup.sh app | build | shortcuts
 # It prepares what is needed the first time. Tested on Ubuntu; macOS is untested.
 cd "$(dirname "$0")" || exit 1
+[ -x "$HOME/.dotnet/dotnet" ] && export DOTNET_ROOT="$HOME/.dotnet" PATH="$HOME/.dotnet:$PATH"
 
 build() (
 set -e
@@ -13,7 +14,7 @@ if command -v apt-get >/dev/null 2>&1; then
     for p in libfontconfig1 libice6 libsm6 libx11-6 iputils-ping; do
         dpkg -s "$p" >/dev/null 2>&1 || need="$need $p"
     done
-    if ! dotnet --list-sdks 2>/dev/null | grep -q '^10\.'; then
+    if ! dotnet --list-sdks 2>/dev/null | grep -q '^10\.' && apt-cache show dotnet-sdk-10.0 >/dev/null 2>&1; then
         need="$need dotnet-sdk-10.0"
     fi
     if [ -n "$need" ]; then
@@ -22,7 +23,13 @@ if command -v apt-get >/dev/null 2>&1; then
     fi
 fi
 if ! dotnet --list-sdks 2>/dev/null | grep -q '^10\.'; then
-    echo "The .NET 10 SDK is needed: https://dotnet.microsoft.com/download/dotnet/10.0 (Fedora: sudo dnf install dotnet-sdk-10.0)"
+    # not in this system's packages (or not apt): Microsoft's own installer, into your home folder, no sudo
+    echo "Installing the .NET 10 SDK into $HOME/.dotnet ..."
+    { curl -fsSL https://dot.net/v1/dotnet-install.sh || wget -qO- https://dot.net/v1/dotnet-install.sh; } | bash -s -- --channel 10.0 --install-dir "$HOME/.dotnet"
+    export DOTNET_ROOT="$HOME/.dotnet" PATH="$HOME/.dotnet:$PATH"
+fi
+if ! dotnet --list-sdks 2>/dev/null | grep -q '^10\.'; then
+    echo "The .NET 10 SDK could not be installed. Get it from https://dotnet.microsoft.com/download/dotnet/10.0"
     exit 1
 fi
 
