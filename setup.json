@@ -1,0 +1,26 @@
+{
+  "name": "Network Scanner",
+  "modes": [
+    {
+      "key": "app",
+      "label": "Start app",
+      "program": true
+    }
+  ],
+  "build": {
+    "win": "build_windows.bat",
+    "linux": "build_linux.sh",
+    "mac": "build_mac.sh"
+  },
+  "program": {
+    "win": "publish/NetworkScanner.exe",
+    "unix": "network-scanner"
+  },
+  "apt": [
+    "libfontconfig1",
+    "libice6",
+    "libsm6",
+    "libx11-6",
+    "iputils-ping"
+  ]
+}

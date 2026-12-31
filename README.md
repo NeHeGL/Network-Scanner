@@ -1,5 +1,15 @@
 # Network Scanner
 
+## Easy setup (from the source code)
+
+Download the source (**Code**, then **Download ZIP**) and unzip it. Then:
+
+- **Windows:** double-click `setup.bat`.
+- **Linux and macOS:** run `sh setup.sh`.
+
+A small window offers **Start app**, **Build single program** and **Add shortcuts**. It installs what is needed, and asks before installing Python or other tools.
+The menu itself runs on Python; if you only want to build, you can run the build script directly instead.
+
 ![Network Scanner](app_image.jpg)
 
 **2026 Jeff Molofee (NeHe)**
@@ -100,10 +110,7 @@ This publishes a self-contained, single-file `NetworkScanner.exe` (about 60 MB) 
 
 ### Run during development
 
-```powershell
-.\Run.ps1          # build (Release) and run
-.\Run.ps1 -Demo    # run with made-up devices instead of scanning
-```
+Press **Start app** in the setup menu (`setup.bat`, or `sh setup.sh`).
 
 Or with the .NET CLI directly:
 
@@ -115,7 +122,7 @@ You can also open `NetworkScanner.sln` in Visual Studio 2022 (17.12 or newer) an
 
 ### Demo mode
 
-Starting the app with `--demo` (or `.\Run.ps1 -Demo`) shows a made-up network of 22 devices instead of scanning. Nothing is scanned or saved in this mode, which makes it safe for screenshots. The fake devices live in `NetworkScanner/Services/DemoData.cs`.
+Starting the app with `--demo` shows a made-up network of 22 devices instead of scanning. Nothing is scanned or saved in this mode, which makes it safe for screenshots. The fake devices live in `NetworkScanner/Services/DemoData.cs`.
 
 ### Updating the vendor database
 
