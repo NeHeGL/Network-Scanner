@@ -65,10 +65,10 @@ You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (`
 
 ### Build the release `.exe`
 
-Double-click **`build.bat`**, or run it from a command prompt:
+Double-click **`build_windows.bat`**, or run it from a command prompt:
 
 ```bat
-build.bat
+build_windows.bat
 ```
 
 This publishes a self-contained, single-file `NetworkScanner.exe` (about 60 MB) into the project root. The .NET runtime and the vendor database are bundled inside, so the exe runs on any Windows 10/11 PC without installing anything. The intermediate output lands in `publish\`.
@@ -109,7 +109,7 @@ Releases are built by GitHub Actions (`.github/workflows/release.yml`):
 1. Add a `### vX.Y.Z` section under **What's New** in this README and push it.
 2. Open **Actions → Release → Run workflow** and enter the version (e.g. `v1.0.1`).
 
-The workflow runs `build.bat` (the same script as above), zips `NetworkScanner.exe` with this README, `LICENSE` and `app_image.jpg` as `Network-Scanner-vX.Y.Z-windows-x64.zip`, tags the commit and publishes the release using that What's New section as the notes.
+The workflow runs `build_windows.bat` (the same script as above), zips `NetworkScanner.exe` with this README, `LICENSE` and `app_image.jpg` as `Network-Scanner-vX.Y.Z-windows-x64.zip`, tags the commit and publishes the release using that What's New section as the notes.
 
 ## Your data
 
