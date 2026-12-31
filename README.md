@@ -1,22 +1,9 @@
 # Network Scanner
 
-## Easy setup (from the source code)
+## Setup (from the source code)
 
-Download the source (**Code**, then **Download ZIP**) and unzip it. Then:
-
-- **Windows:** double-click `setup.bat`.
-- **Linux and macOS:** run `sh setup.sh`.
-
-A small window offers **Start app**, **Build single program** and **Add shortcuts**. It installs what is needed, and asks before installing Python or other tools.
-The menu itself runs on Python; if you only want to build, you can run the build script directly instead.
-
-![Network Scanner](app_image.jpg)
-
-**2026 Jeff Molofee (NeHe)**
-
-See every device on your home network, give each one a name you'll recognise, and find out when something new or unexpected shows up.
-
-Runs on Windows and Linux (tested on Ubuntu), and builds on macOS (untested).
+Run `setup.bat` (Windows) or `sh setup.sh` (Linux, macOS). It prepares everything the first time, **builds the .exe** and can start it.
+macOS is untested.
 
 ## Why?
 
@@ -85,53 +72,9 @@ Windows may show a SmartScreen warning the first time because the exe isn't code
 4. Turn on **Scan → Deep scan** to find devices that are asleep.
 5. Use **Help → View help (F1)** for a full guide to every menu and column.
 
-## Build from source
-
-You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (`dotnet --version` should print 10.x).
-
-### Linux and macOS
-
-```sh
-sh build_linux.sh    # or: sh build_mac.sh
-./network-scanner
-```
-
-This builds one self-contained program, `network-scanner`. On Ubuntu and Debian the script installs anything missing (it asks for your `sudo` password). Tested on Ubuntu; **the macOS build has not been tried, as the author has no Mac**.
-
-### Build the release `.exe` (Windows)
-
-Double-click **`build_windows.bat`**, or run it from a command prompt:
-
-```bat
-build_windows.bat
-```
-
-This publishes a self-contained, single-file `NetworkScanner.exe` (about 60 MB) into the project root. The .NET runtime and the vendor database are bundled inside, so the exe runs on any Windows 10/11 PC without installing anything. The intermediate output lands in `publish\`.
-
-### Run during development
-
-Press **Start app** in the setup menu (`setup.bat`, or `sh setup.sh`).
-
-Or with the .NET CLI directly:
-
-```powershell
-dotnet run --project NetworkScanner -c Release
-```
-
-You can also open `NetworkScanner.sln` in Visual Studio 2022 (17.12 or newer) and press F5.
-
 ### Demo mode
 
 Starting the app with `--demo` shows a made-up network of 22 devices instead of scanning. Nothing is scanned or saved in this mode, which makes it safe for screenshots. The fake devices live in `NetworkScanner/Services/DemoData.cs`.
-
-### Releasing
-
-Releases are built by GitHub Actions (`.github/workflows/release.yml`):
-
-1. Add a `### vX.Y.Z` section under **What's New** in this README and push it.
-2. Open **Actions → Release → Run workflow** and enter the version (e.g. `v1.0.1`).
-
-The workflow runs `build_windows.bat` (the same script as above), zips `NetworkScanner.exe` with this README, `LICENSE` and `app_image.jpg` as `Network-Scanner-vX.Y.Z-windows-x64.zip`, tags the commit and publishes the release using that What's New section as the notes.
 
 ## Your data
 
