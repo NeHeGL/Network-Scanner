@@ -10,8 +10,6 @@ NetworkScanner.exe
 network-scanner
 *.zip
 
-# Temporary download from Data/update-oui.ps1
-NetworkScanner/Data/oui.csv
 
 # Personal data: never publish (real device labels, MACs, notes)
 user-data-backup/

@@ -124,16 +124,6 @@ You can also open `NetworkScanner.sln` in Visual Studio 2022 (17.12 or newer) an
 
 Starting the app with `--demo` shows a made-up network of 22 devices instead of scanning. Nothing is scanned or saved in this mode, which makes it safe for screenshots. The fake devices live in `NetworkScanner/Services/DemoData.cs`.
 
-### Updating the vendor database
-
-`NetworkScanner/Data/oui-vendors.json` is generated from the IEEE MAC address registry. To refresh it before a build:
-
-```powershell
-.\NetworkScanner\Data\update-oui.ps1
-```
-
-Users can also refresh their own copy at any time from **Tools → Update vendor database**.
-
 ### Releasing
 
 Releases are built by GitHub Actions (`.github/workflows/release.yml`):
