@@ -13,9 +13,7 @@ public sealed class DeviceProfileStore
 
     public DeviceProfileStore()
     {
-        _dir = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "NetworkScanner");
+        _dir = AppPaths.DataDirectory;
         Directory.CreateDirectory(_dir);
         _filePath = Path.Combine(_dir, "device-custom.json");
         Load();
@@ -26,9 +24,7 @@ public sealed class DeviceProfileStore
     }
 
     private static string LegacyImportMarkerPath =>
-        Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "NetworkScanner",
+        Path.Combine(AppPaths.DataDirectory,
             ".legacy-profiles-imported");
 
     public string DataDirectory => _dir;

@@ -6,13 +6,15 @@
 
 See every device on your home network, give each one a name you'll recognise, and find out when something new or unexpected shows up.
 
+Runs on Windows and Linux (tested on Ubuntu), and builds on macOS (untested).
+
 ## Why?
 
 Your router's device list is usually a wall of cryptic host names, MAC addresses, and "unknown" entries. Network Scanner finds everything that answers on your local network, works out who made it, checks what it's running, and lets you label each device with an **owner**, a **location** and a **name**. Your labels follow the device even when its IP address changes. It also warns you when a known device suddenly appears with a different MAC address.
 
 ## Features
 
-- **Fast scan** of your local subnet (or any range you choose) using ping plus the Windows ARP table, so devices that ignore ping are still found
+- **Fast scan** of your local subnet (or any range you choose) using ping plus the system's ARP table, so devices that ignore ping are still found
 - **Device details:** host name, NetBIOS name, MAC address, maker (from the built-in IEEE vendor list), ping time, TTL, and common open ports
 - **Bonjour / UPnP announcements** that devices broadcast about themselves
 - **Custom labels:** Owner, Location and Custom Name, saved by MAC address so they survive IP changes
@@ -22,9 +24,17 @@ Your router's device list is usually a wall of cryptic host names, MAC addresses
 - **Export to CSV**, copy the device list, and back up or restore your custom labels
 - **Dark and light themes**
 - Built-in help (F1)
-- Single portable `.exe`, no installer
+- One program file, no installer
 
 ## What's New
+
+### v2.0.0
+
+- The interface is rebuilt in Avalonia, so the same program now runs on Linux as well as Windows, and builds on macOS. Your labels and settings carry over.
+- Offline devices are now shown with grey text, as the help describes.
+- Fixed: a device's Bonjour/UPnP announcement could mark an online row as not online.
+- Fixed: the table copied to the clipboard had wrong positions in its HTML format.
+- NetBIOS names are read on Linux and macOS too.
 
 ### v1.1.2
 
@@ -41,7 +51,7 @@ Your router's device list is usually a wall of cryptic host names, MAC addresses
 
 ## Requirements
 
-- **Windows 10 or 11**
+- **Windows 10 or 11**, or **Linux** (tested on Ubuntu; build from source). macOS builds from source and is untested.
 - No .NET install needed for the release `.exe` (it's self-contained)
 - To build from source: the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 
@@ -63,7 +73,16 @@ Windows may show a SmartScreen warning the first time because the exe isn't code
 
 You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (`dotnet --version` should print 10.x).
 
-### Build the release `.exe`
+### Linux and macOS
+
+```sh
+sh build_linux.sh    # or: sh build_mac.sh
+./network-scanner
+```
+
+This builds one self-contained program, `network-scanner`. On Ubuntu and Debian the script installs anything missing (it asks for your `sudo` password). Tested on Ubuntu; **the macOS build has not been tried, as the author has no Mac**.
+
+### Build the release `.exe` (Windows)
 
 Double-click **`build_windows.bat`**, or run it from a command prompt:
 
@@ -113,7 +132,7 @@ The workflow runs `build_windows.bat` (the same script as above), zips `NetworkS
 
 ## Your data
 
-Everything the app saves stays on your PC, in `%LOCALAPPDATA%\NetworkScanner`:
+Everything the app saves stays on your computer, in `%LOCALAPPDATA%\NetworkScanner` (Windows), `~/.local/share/NetworkScanner` (Linux) or `~/Library/Application Support/NetworkScanner` (macOS):
 
 | File | Contents |
 |---|---|

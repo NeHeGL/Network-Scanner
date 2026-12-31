@@ -1,0 +1,247 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:NetworkScanner.ViewModels"
+        xmlns:m="clr-namespace:NetworkScanner.Models"
+        x:Class="NetworkScanner.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="Network Scanner"
+        Icon="/Assets/AppIcon.ico"
+        Height="640"
+        Width="1024"
+        MinHeight="420"
+        MinWidth="720"
+        Focusable="True"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.DataContext>
+        <vm:MainViewModel />
+    </Window.DataContext>
+
+    <Window.KeyBindings>
+        <KeyBinding Gesture="F5" Command="{Binding StartScanCommand}"/>
+        <KeyBinding Gesture="F1" Command="{Binding ShowHelpCommand}"/>
+    </Window.KeyBindings>
+
+    <DockPanel Margin="12" LastChildFill="True">
+
+        <Menu DockPanel.Dock="Top"
+              Margin="-12,-12,-12,6">
+            <MenuItem Header="_File">
+                <MenuItem Header="Show data folder…" Command="{Binding OpenDataFolderCommand}"/>
+                <Separator/>
+                <MenuItem Header="Export to CSV…" Command="{Binding ExportScanResultsCommand}"/>
+                <MenuItem Header="Back up custom labels…" Command="{Binding ExportCustomInformationCommand}"
+                          ToolTip.Tip="Saves only what you typed in: Owner, Location and Custom Name. Scan results are not included."/>
+                <MenuItem Header="Restore custom labels…" Command="{Binding ImportCustomInformationCommand}"
+                          ToolTip.Tip="Merges Owner, Location and Custom Name from a backup. Nothing else is changed."/>
+                <Separator/>
+                <MenuItem Header="Copy device list" Command="{Binding CopyDeviceListCommand}"/>
+                <Separator/>
+                <MenuItem Header="E_xit" Command="{Binding ExitApplicationCommand}"/>
+            </MenuItem>
+            <MenuItem Header="_Scan">
+                <MenuItem Header="Scan _now" Command="{Binding StartScanCommand}" InputGesture="F5"/>
+                <MenuItem Header="S_top" Command="{Binding StopScanCommand}"/>
+                <MenuItem Header="Set scan _range…" Command="{Binding ChangeScanRangeCommand}"/>
+                <Separator/>
+                <MenuItem Header="Scan on startup" ToggleType="CheckBox"
+                          IsChecked="{Binding ScanOnStartup, Mode=TwoWay}"/>
+                <MenuItem Header="Deep scan" ToggleType="CheckBox"
+                          IsChecked="{Binding DeepQuietScanEnabled, Mode=TwoWay}"/>
+            </MenuItem>
+            <MenuItem Header="_View">
+                <MenuItem Header="Columns">
+                    <MenuItem x:Name="MenuColIp" Header="IP" ToggleType="CheckBox" IsChecked="True"
+                              Tag="ColIp" Click="ColumnMenu_Click"/>
+                    <MenuItem x:Name="MenuColOwner" Header="Owner" ToggleType="CheckBox" IsChecked="True"
+                              Tag="ColOwner" Click="ColumnMenu_Click"/>
+                    <MenuItem x:Name="MenuColLocation" Header="Location" ToggleType="CheckBox" IsChecked="True"
+                              Tag="ColLocation" Click="ColumnMenu_Click"/>
+                    <MenuItem x:Name="MenuColName" Header="Custom Name" ToggleType="CheckBox" IsChecked="True"
+                              Tag="ColName" Click="ColumnMenu_Click"/>
+                    <MenuItem x:Name="MenuColHostName" Header="Host name" ToggleType="CheckBox" IsChecked="True"
+                              Tag="ColHostName" Click="ColumnMenu_Click"/>
+                    <MenuItem x:Name="MenuColNetBios" Header="NetBIOS" ToggleType="CheckBox" IsChecked="True"
+                              Tag="ColNetBios" Click="ColumnMenu_Click"/>
+                    <MenuItem x:Name="MenuColMac" Header="MAC" ToggleType="CheckBox" IsChecked="True"
+                              Tag="ColMac" Click="ColumnMenu_Click"/>
+                    <MenuItem x:Name="MenuColVendor" Header="Vendor" ToggleType="CheckBox" IsChecked="True"
+                              Tag="ColVendor" Click="ColumnMenu_Click"/>
+                    <MenuItem x:Name="MenuColPing" Header="Ping (ms)" ToggleType="CheckBox" IsChecked="True"
+                              Tag="ColPing" Click="ColumnMenu_Click"/>
+                    <MenuItem x:Name="MenuColTtl" Header="TTL" ToggleType="CheckBox" IsChecked="True"
+                              Tag="ColTtl" Click="ColumnMenu_Click"/>
+                    <MenuItem x:Name="MenuColOpenPorts" Header="Open ports" ToggleType="CheckBox" IsChecked="True"
+                              Tag="ColOpenPorts" Click="ColumnMenu_Click"/>
+                    <MenuItem x:Name="MenuColAdvertised" Header="Advertised (mDNS/SSDP)" ToggleType="CheckBox" IsChecked="True"
+                              Tag="ColAdvertised" Click="ColumnMenu_Click"/>
+                    <MenuItem x:Name="MenuColAlert" Header="Alerts" ToggleType="CheckBox" IsChecked="True"
+                              Tag="ColAlert" Click="ColumnMenu_Click"/>
+                    <Separator/>
+                    <MenuItem Header="Show all columns" Click="ShowAllColumns_Click"/>
+                </MenuItem>
+                <MenuItem Header="_Compact layout" Click="CompactLayout_Click"/>
+                <MenuItem Header="Hide custom labels" Click="HideCustomFields_Click"/>
+                <Separator/>
+                <MenuItem Header="Show all addresses in range" ToggleType="CheckBox"
+                          IsChecked="{Binding ShowAllSubnetAddresses, Mode=TwoWay}"/>
+                <MenuItem Header="Show offline devices" ToggleType="CheckBox"
+                          IsChecked="{Binding ShowOfflineKnownDevices, Mode=TwoWay}"/>
+                <Separator/>
+                <MenuItem Header="_Dark mode" ToggleType="CheckBox"
+                          IsChecked="{Binding DarkMode, Mode=TwoWay}"/>
+            </MenuItem>
+            <MenuItem Header="_Tools">
+                <MenuItem Header="Update _vendor database" Command="{Binding UpdateVendorDatabaseCommand}"/>
+                <MenuItem Header="Deep scan wait time">
+                    <MenuItem Header="5 seconds (fast)" ToggleType="CheckBox"
+                              IsChecked="{Binding IsQuietRetry5Seconds, Mode=OneWay}"
+                              Command="{Binding SetListenDurationCommand}" CommandParameter="5"/>
+                    <MenuItem Header="10 seconds" ToggleType="CheckBox"
+                              IsChecked="{Binding IsQuietRetry10Seconds, Mode=OneWay}"
+                              Command="{Binding SetListenDurationCommand}" CommandParameter="10"/>
+                    <MenuItem Header="15 seconds" ToggleType="CheckBox"
+                              IsChecked="{Binding IsQuietRetry15Seconds, Mode=OneWay}"
+                              Command="{Binding SetListenDurationCommand}" CommandParameter="15"/>
+                    <MenuItem Header="30 seconds" ToggleType="CheckBox"
+                              IsChecked="{Binding IsQuietRetry30Seconds, Mode=OneWay}"
+                              Command="{Binding SetListenDurationCommand}" CommandParameter="30"/>
+                </MenuItem>
+                <MenuItem Header="MAC change alerts" ToggleType="CheckBox"
+                          IsChecked="{Binding MacChangeAlertsEnabled, Mode=TwoWay}"/>
+            </MenuItem>
+            <MenuItem Header="_Help">
+                <MenuItem Header="View _help" Command="{Binding ShowHelpCommand}" InputGesture="F1"/>
+                <Separator/>
+                <MenuItem Header="_About Network Scanner" Command="{Binding ShowAboutCommand}"/>
+            </MenuItem>
+        </Menu>
+
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <WrapPanel Margin="0,0,0,10">
+                <Button Classes="link"
+                        Command="{Binding ChangeScanRangeCommand}"
+                        ToolTip.Tip="Click to change the IPv4 range to scan"
+                        VerticalAlignment="Center">
+                    <TextBlock Text="{Binding NetworkRangeMain}"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource AccentBrush}"
+                               TextDecorations="Underline"/>
+                </Button>
+                <TextBlock Text="{Binding NetworkSummarySuffix}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding NetworkLocalPcCaption}" FontWeight="SemiBold" VerticalAlignment="Center"
+                           Foreground="{DynamicResource LocalPcAccentBrush}"/>
+                <TextBlock Text="{Binding NetworkGatewayCaption}" FontWeight="SemiBold" VerticalAlignment="Center"
+                           Foreground="{DynamicResource GatewayAccentBrush}"/>
+            </WrapPanel>
+            <DockPanel LastChildFill="False">
+                <Button DockPanel.Dock="Left"
+                        Classes="primary"
+                        Content="Scan network"
+                        Command="{Binding StartScanCommand}"
+                        MinWidth="120"
+                        Margin="0,0,8,0"/>
+                <Button DockPanel.Dock="Left"
+                        Content="Stop"
+                        Command="{Binding StopScanCommand}"
+                        MinWidth="80"/>
+
+                <!-- Search: filters rows where any column contains the text. -->
+                <TextBox DockPanel.Dock="Right"
+                         x:Name="SearchBox"
+                         Width="300"
+                         VerticalAlignment="Center"
+                         Watermark="Search (Ctrl+F)"
+                         Text="{Binding SearchText}"
+                         ToolTip.Tip="Search every column: IP, MAC, host name, vendor, your custom labels… (Ctrl+F)">
+                    <TextBox.KeyBindings>
+                        <KeyBinding Gesture="Escape" Command="{Binding ClearSearchCommand}"/>
+                    </TextBox.KeyBindings>
+                    <TextBox.InnerRightContent>
+                        <Button Classes="link"
+                                Margin="0,0,8,0"
+                                Command="{Binding ClearSearchCommand}"
+                                ToolTip.Tip="Clear search (Esc)"
+                                IsVisible="{Binding HasSearchText}">
+                            <TextBlock Text="✕" FontSize="12" Foreground="{DynamicResource SubtleTextBrush}"/>
+                        </Button>
+                    </TextBox.InnerRightContent>
+                </TextBox>
+                <TextBlock DockPanel.Dock="Right"
+                           Text="{Binding SearchSummary}"
+                           Margin="0,0,10,0"
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource SubtleTextBrush}"/>
+            </DockPanel>
+        </StackPanel>
+
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0" Height="20">
+            <TextBlock DockPanel.Dock="Right"
+                       Text="Jeff Molofee (NeHe) 2026"
+                       FontSize="11"
+                       Foreground="{DynamicResource SubtleTextBrush}"
+                       VerticalAlignment="Center"/>
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center"/>
+                <ProgressBar Width="180"
+                             MinWidth="180"
+                             Height="8"
+                             Minimum="0"
+                             Maximum="100"
+                             Value="{Binding ScanProgress}"
+                             IsIndeterminate="{Binding IsProgressIndeterminate}"
+                             IsVisible="{Binding ShowScanProgressBar}"
+                             VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding AlertCount, StringFormat=Alerts: {0}}" VerticalAlignment="Center"/>
+            </StackPanel>
+        </DockPanel>
+
+        <DataGrid x:Name="HostsGrid"
+                  ItemsSource="{Binding HostsView}"
+                  AutoGenerateColumns="False"
+                  CanUserReorderColumns="True"
+                  CanUserResizeColumns="True"
+                  GridLinesVisibility="All"
+                  HeadersVisibility="Column"
+                  SelectionMode="Single">
+            <DataGrid.ContextMenu>
+                <ContextMenu Opening="HostsGridContextMenu_OnOpening">
+                    <MenuItem Header="Copy IP" Click="CopyIp_Click"/>
+                    <MenuItem Header="Copy row" Click="CopyRow_Click"/>
+                    <Separator/>
+                    <MenuItem x:Name="MenuClearAlert" Header="Clear alert (accept current MAC)"
+                              Click="ClearAlert_Click"/>
+                </ContextMenu>
+            </DataGrid.ContextMenu>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="IP" Binding="{Binding IpAddress}" SortMemberPath="IpSortKey" IsReadOnly="True"/>
+                <DataGridTextColumn Header="Owner" Binding="{Binding Owner, Mode=TwoWay}" SortMemberPath="Owner"/>
+                <DataGridTextColumn Header="Location" Binding="{Binding Location, Mode=TwoWay}" SortMemberPath="Location"/>
+                <DataGridTextColumn Header="Custom Name" Binding="{Binding CustomName, Mode=TwoWay}" SortMemberPath="CustomName" MinWidth="100"/>
+                <DataGridTextColumn Header="Host name" Binding="{Binding HostName}" SortMemberPath="HostName" IsReadOnly="True"/>
+                <DataGridTextColumn Header="NetBIOS" Binding="{Binding NetBiosName}" SortMemberPath="NetBiosName" IsReadOnly="True"/>
+                <DataGridTextColumn Header="MAC" Binding="{Binding MacAddress}" SortMemberPath="MacAddress" IsReadOnly="True"/>
+                <DataGridTextColumn Header="Vendor" Binding="{Binding Vendor}" SortMemberPath="Vendor" IsReadOnly="True"/>
+                <DataGridTextColumn Header="Ping (ms)" Binding="{Binding ResponseTimeMs}" SortMemberPath="ResponseTimeMs" IsReadOnly="True"/>
+                <DataGridTextColumn Header="TTL" Binding="{Binding Ttl}" SortMemberPath="Ttl" IsReadOnly="True"/>
+                <DataGridTextColumn Header="Open ports" Binding="{Binding OpenPorts}" SortMemberPath="OpenPorts" IsReadOnly="True"/>
+                <DataGridTemplateColumn Header="Advertised" SortMemberPath="Advertised" IsReadOnly="True">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate x:DataType="m:HostEntry">
+                            <TextBlock Text="{Binding Advertised}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                       ToolTip.Tip="Raw mDNS/Bonjour and SSDP/UPnP hints from a short multicast listen (not a device-type guess)"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="Alerts" SortMemberPath="Alert" IsReadOnly="True">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate x:DataType="m:HostEntry">
+                            <TextBlock Text="{Binding Alert}" VerticalAlignment="Center" Classes="alert"
+                                       Classes.active="{Binding Alert, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</Window>

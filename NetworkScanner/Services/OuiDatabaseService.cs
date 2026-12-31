@@ -10,9 +10,7 @@ public static class OuiDatabaseService
     private const string OuiCsvUri = "https://standards-oui.ieee.org/oui/oui.csv";
 
     public static string UserVendorDatabasePath =>
-        Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "NetworkScanner",
+        Path.Combine(AppPaths.DataDirectory,
             "oui-vendors.json");
 
     public static async Task<int> UpdateUserDatabaseAsync(CancellationToken cancellationToken = default)

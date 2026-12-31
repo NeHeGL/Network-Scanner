@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.IO;
 using System.Text;
+using Avalonia.Input;
+using Avalonia.Input.Platform;
 using NetworkScanner.Models;
 
 namespace NetworkScanner.Services;
@@ -14,22 +16,46 @@ public static class ScanExportService
         15, 12, 12, 40, 32, 20, 17, 28, 10, 5, 48, 64, 72
     ];
 
-    public static void CopyHostsToClipboard(IEnumerable<HostEntry> hosts, bool includeAlerts)
+    /// <summary>Puts the rows on the clipboard as plain text, plus an HTML and an RTF table.</summary>
+    public static async Task CopyHostsToClipboardAsync(
+        IClipboard clipboard, IEnumerable<HostEntry> hosts, bool includeAlerts)
     {
         var list = OrderByIp(hosts);
         var headers = GetHeaders(includeAlerts);
         var rows = BuildRows(list, includeAlerts).ToList();
         var aligned = BuildFixedWidthText(headers, rows);
-        var html = BuildHtmlTable(headers, rows);
-        var rtf = BuildRtfTable(headers, rows);
+        var table = BuildHtmlTable(headers, rows);
 
-        var data = new System.Windows.DataObject();
-        data.SetText(aligned, System.Windows.TextDataFormat.UnicodeText);
-        data.SetText(aligned, System.Windows.TextDataFormat.Text);
-        data.SetData(System.Windows.DataFormats.Html, WrapHtmlFragment(html));
-        data.SetData(System.Windows.DataFormats.Rtf, rtf);
-        System.Windows.Clipboard.SetDataObject(data, true);
+        var item = new DataTransferItem();
+        item.Set(DataFormat.Text, aligned);
+
+        // Each system has its own names for the rich formats.
+        if (OperatingSystem.IsWindows())
+        {
+            SetBytes(item, "HTML Format", WrapHtmlFragment(table));
+            SetBytes(item, "Rich Text Format", BuildRtfTable(headers, rows));
+        }
+        else if (OperatingSystem.IsMacOS())
+        {
+            SetBytes(item, "public.html", table);
+            SetBytes(item, "public.rtf", BuildRtfTable(headers, rows));
+        }
+        else
+        {
+            SetBytes(item, "text/html", table);
+        }
+
+        var data = new DataTransfer();
+        data.Add(item);
+        await clipboard.SetDataAsync(data);
+
+        // Keep the data available after the program closes.
+        if (OperatingSystem.IsWindows())
+            await clipboard.FlushAsync();
     }
+
+    private static void SetBytes(DataTransferItem item, string format, string value) =>
+        item.Set(DataFormat.CreateBytesPlatformFormat(format), Encoding.UTF8.GetBytes(value));
 
     /// <summary>Same order as the grid's default IP sort (not raw scan discovery order).</summary>
     public static List<HostEntry> OrderByIp(IEnumerable<HostEntry> hosts) =>
@@ -251,20 +277,18 @@ public static class ScanExportService
 
     private static string WrapHtmlFragment(string tableHtml)
     {
-        var body = $"<html><body><!--StartFragment-->{tableHtml}<!--EndFragment--></body></html>";
-        const string headerStart = "Version:1.0\r\n";
-        var startHtml = headerStart.Length;
-        var startFragment = body.IndexOf("<!--StartFragment-->", StringComparison.Ordinal) + "<!--StartFragment-->".Length;
-        var endFragment = body.IndexOf("<!--EndFragment-->", StringComparison.Ordinal);
-        var endHtml = body.Length;
+        const string start = "<html><head><meta charset=\"utf-8\"></head><body><!--StartFragment-->";
+        const string end = "<!--EndFragment--></body></html>";
 
-        return
-            $"{headerStart}" +
-            $"StartHTML:{startHtml:D8}\r\n" +
-            $"EndHTML:{endHtml:D8}\r\n" +
-            $"StartFragment:{startFragment:D8}\r\n" +
-            $"EndFragment:{endFragment:D8}\r\n" +
-            body;
+        // Offsets count UTF-8 bytes from the start of the whole text, this header included.
+        static string Header(int startHtml, int endHtml, int startFragment, int endFragment) =>
+            $"Version:0.9\r\nStartHTML:{startHtml:D8}\r\nEndHTML:{endHtml:D8}\r\n" +
+            $"StartFragment:{startFragment:D8}\r\nEndFragment:{endFragment:D8}\r\n";
+
+        var startHtml = Header(0, 0, 0, 0).Length;
+        var startFragment = startHtml + start.Length;
+        var endFragment = startFragment + Encoding.UTF8.GetByteCount(tableHtml);
+        return Header(startHtml, endFragment + end.Length, startFragment, endFragment) + start + tableHtml + end;
     }
 
     private static string HtmlEncode(string value)

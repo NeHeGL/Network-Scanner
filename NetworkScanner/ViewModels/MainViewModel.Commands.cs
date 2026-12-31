@@ -1,10 +1,9 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
-using System.Windows;
 using NetworkScanner.Models;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.Win32;
+using Avalonia.Platform.Storage;
 using NetworkScanner.Services;
 
 namespace NetworkScanner.ViewModels;
@@ -12,7 +11,7 @@ namespace NetworkScanner.ViewModels;
 public partial class MainViewModel
 {
     [RelayCommand]
-    private void OpenDataFolder()
+    private async Task OpenDataFolderAsync()
     {
         try
         {
@@ -26,33 +25,27 @@ public partial class MainViewModel
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Could not open data folder:\n{ex.Message}", "Network Scanner",
-                MessageBoxButton.OK, MessageBoxImage.Warning);
+            await Dialogs.Show("Network Scanner", $"Could not open data folder:\n{ex.Message}");
         }
     }
 
     [RelayCommand]
-    private void ExportScanResults()
+    private async Task ExportScanResultsAsync()
     {
         if (Hosts.Count == 0)
         {
-            MessageBox.Show("Run a scan first.", "Export", MessageBoxButton.OK, MessageBoxImage.Information);
+            await Dialogs.Show("Export", "Run a scan first.");
             return;
         }
 
-        var dialog = new SaveFileDialog
-        {
-            Filter = "CSV files (*.csv)|*.csv|JSON files (*.json)|*.json",
-            FileName = $"network-scan-{DateTime.Now:yyyyMMdd-HHmm}.csv",
-            DefaultExt = ".csv"
-        };
-
-        if (dialog.ShowDialog() != true)
+        var path = await PickSaveFileAsync(
+            $"network-scan-{DateTime.Now:yyyyMMdd-HHmm}.csv", CsvFiles, JsonFiles);
+        if (path is null)
             return;
 
         try
         {
-            if (dialog.FileName.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+            if (path.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
             {
                 var rows = ScanExportService.OrderByIp(Hosts).Select(h => new
                 {
@@ -70,48 +63,41 @@ public partial class MainViewModel
                     h.Alert
                 });
                 var json = JsonSerializer.Serialize(rows, new JsonSerializerOptions { WriteIndented = true });
-                File.WriteAllText(dialog.FileName, json);
+                File.WriteAllText(path, json);
             }
             else
             {
-                ScanExportService.WriteCsvFile(dialog.FileName, HostsView.Cast<HostEntry>(), MacChangeAlertsEnabled);
+                ScanExportService.WriteCsvFile(path, HostsView.Cast<HostEntry>(), MacChangeAlertsEnabled);
             }
 
-            StatusText = $"Exported {VisibleHostCount} row(s) to {Path.GetFileName(dialog.FileName)}.";
+            StatusText = $"Exported {VisibleHostCount} row(s) to {Path.GetFileName(path)}.";
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Export failed:\n{ex.Message}", "Export", MessageBoxButton.OK, MessageBoxImage.Error);
+            await Dialogs.Show("Export", $"Export failed:\n{ex.Message}");
         }
     }
 
     [RelayCommand]
-    private void ExportCustomInformation()
+    private async Task ExportCustomInformationAsync()
     {
-        var dialog = new SaveFileDialog
-        {
-            Filter = "JSON (*.json)|*.json",
-            FileName = $"custom-labels-{DateTime.Now:yyyyMMdd}.json",
-            DefaultExt = ".json"
-        };
-
-        if (dialog.ShowDialog() != true)
+        var path = await PickSaveFileAsync($"custom-labels-{DateTime.Now:yyyyMMdd}.json", JsonFiles);
+        if (path is null)
             return;
 
         try
         {
-            _profiles.CopyProfilesTo(dialog.FileName);
-            StatusText = $"Backed up custom labels to {Path.GetFileName(dialog.FileName)}.";
+            _profiles.CopyProfilesTo(path);
+            StatusText = $"Backed up custom labels to {Path.GetFileName(path)}.";
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Backup failed:\n{ex.Message}", "Back up custom labels", MessageBoxButton.OK,
-                MessageBoxImage.Error);
+            await Dialogs.Show("Back up custom labels", $"Backup failed:\n{ex.Message}");
         }
     }
 
     [RelayCommand]
-    private void ImportCustomInformation()
+    private async Task ImportCustomInformationAsync()
     {
         if (DemoData.IsEnabled)
         {
@@ -119,18 +105,13 @@ public partial class MainViewModel
             return;
         }
 
-        var dialog = new OpenFileDialog
-        {
-            Filter = "JSON (*.json)|*.json",
-            DefaultExt = ".json"
-        };
-
-        if (dialog.ShowDialog() != true)
+        var path = await PickOpenFileAsync(JsonFiles);
+        if (path is null)
             return;
 
         try
         {
-            var merged = _profiles.MergeImportFromFile(dialog.FileName);
+            var merged = _profiles.MergeImportFromFile(path);
             foreach (var host in Hosts)
                 ApplyProfile(host);
 
@@ -138,22 +119,24 @@ public partial class MainViewModel
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Restore failed:\n{ex.Message}", "Restore custom labels", MessageBoxButton.OK,
-                MessageBoxImage.Error);
+            await Dialogs.Show("Restore custom labels", $"Restore failed:\n{ex.Message}");
         }
     }
 
     [RelayCommand]
-    private void CopyDeviceList()
+    private async Task CopyDeviceListAsync()
     {
         if (Hosts.Count == 0)
         {
-            MessageBox.Show("Nothing to copy — run a scan first.", "Copy", MessageBoxButton.OK,
-                MessageBoxImage.Information);
+            await Dialogs.Show("Copy", "Nothing to copy — run a scan first.");
             return;
         }
 
-        ScanExportService.CopyHostsToClipboard(HostsView.Cast<HostEntry>(), MacChangeAlertsEnabled);
+        if (Dialogs.MainWindow?.Clipboard is not { } clipboard)
+            return;
+
+        await ScanExportService.CopyHostsToClipboardAsync(
+            clipboard, HostsView.Cast<HostEntry>(), MacChangeAlertsEnabled);
         StatusText = $"Copied {VisibleHostCount} device(s) to the clipboard.";
     }
 
@@ -176,8 +159,7 @@ public partial class MainViewModel
         catch (Exception ex)
         {
             StatusText = "Vendor update failed.";
-            MessageBox.Show($"Could not update vendor database:\n{ex.Message}", "Tools",
-                MessageBoxButton.OK, MessageBoxImage.Warning);
+            await Dialogs.Show("Tools", $"Could not update vendor database:\n{ex.Message}");
         }
     }
 
@@ -192,12 +174,11 @@ public partial class MainViewModel
     }
 
     [RelayCommand]
-    private void ChangeScanRange()
+    private async Task ChangeScanRangeAsync()
     {
         if (IsScanning)
         {
-            MessageBox.Show("Stop the current scan before changing the range.", "Scan range",
-                MessageBoxButton.OK, MessageBoxImage.Information);
+            await Dialogs.Show("Scan range", "Stop the current scan before changing the range.");
             return;
         }
 
@@ -207,11 +188,11 @@ public partial class MainViewModel
         if (current.Length == 0)
             current = detectedCidr ?? detected?.RangeDisplay ?? "";
 
-        var dialog = new ScanRangeWindow(current, detectedCidr)
-        {
-            Owner = Application.Current.MainWindow
-        };
-        if (dialog.ShowDialog() != true)
+        if (Dialogs.MainWindow is not { } owner)
+            return;
+
+        var dialog = new ScanRangeWindow(current, detectedCidr);
+        if (!await dialog.ShowDialog<bool>(owner))
             return;
 
         if (dialog.UseDetectedNetwork)
@@ -237,9 +218,8 @@ public partial class MainViewModel
         var targets = SubnetHelper.ParseRange(range);
         if (targets.Count == 0)
         {
-            MessageBox.Show(
-                "Could not parse that range. Use CIDR (192.168.1.0/24), start-end, or a single IPv4 address.",
-                "Scan range", MessageBoxButton.OK, MessageBoxImage.Warning);
+            await Dialogs.Show("Scan range",
+                "Could not parse that range. Use CIDR (192.168.1.0/24), start-end, or a single IPv4 address.");
             return;
         }
 
@@ -250,15 +230,46 @@ public partial class MainViewModel
     }
 
     [RelayCommand]
-    private void ShowHelp()
+    private async Task ShowHelpAsync()
     {
+        if (Dialogs.MainWindow is not { } owner)
+            return;
+
         var topics = AppHelpText.Build(ResidualListenSeconds, _profiles.DataDirectory);
-        new HelpWindow(topics) { Owner = Application.Current.MainWindow }.ShowDialog();
+        await new HelpWindow(topics).ShowDialog(owner);
     }
 
     [RelayCommand]
-    private void ShowAbout()
+    private async Task ShowAboutAsync()
     {
-        new AboutWindow(_profiles.DataDirectory) { Owner = Application.Current.MainWindow }.ShowDialog();
+        if (Dialogs.MainWindow is { } owner)
+            await new AboutWindow(_profiles.DataDirectory).ShowDialog(owner);
+    }
+
+    private static readonly FilePickerFileType CsvFiles = new("CSV files") { Patterns = ["*.csv"] };
+    private static readonly FilePickerFileType JsonFiles = new("JSON files") { Patterns = ["*.json"] };
+
+    private static async Task<string?> PickSaveFileAsync(string suggestedName, params FilePickerFileType[] types)
+    {
+        if (Dialogs.MainWindow?.StorageProvider is not { } storage)
+            return null;
+
+        var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            SuggestedFileName = suggestedName,
+            DefaultExtension = Path.GetExtension(suggestedName).TrimStart('.'),
+            FileTypeChoices = types,
+            ShowOverwritePrompt = true
+        });
+        return file?.TryGetLocalPath();
+    }
+
+    private static async Task<string?> PickOpenFileAsync(params FilePickerFileType[] types)
+    {
+        if (Dialogs.MainWindow?.StorageProvider is not { } storage)
+            return null;
+
+        var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions { FileTypeFilter = types });
+        return files.Count > 0 ? files[0].TryGetLocalPath() : null;
     }
 }

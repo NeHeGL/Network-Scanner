@@ -11,7 +11,7 @@ namespace NetworkScanner.Services;
 public sealed record HelpTopic(string Title, string Body);
 
 /// <summary>
-/// All user-facing help text. Menu names here must match MainWindow.xaml exactly.
+/// All user-facing help text. Menu names here must match MainWindow.axaml exactly.
 /// </summary>
 public static class AppHelpText
 {
@@ -41,7 +41,7 @@ public static class AppHelpText
             • The line above the button shows the range being scanned, **This PC** (gold) and the **Gateway** (your router, green).
 
             ## What happens during a scan
-            • Every address in the range is pinged, and the Windows ARP table is read to catch devices that ignore ping.
+            • Every address in the range is pinged, and the system's ARP table is read to catch devices that ignore ping.
             • Devices that are found get looked up further: host name, NetBIOS name, maker (from the MAC address) and a quick check of common ports.
             • The app listens briefly for devices announcing themselves (Bonjour/mDNS and UPnP). That is the **Advertised** column.
             • If **Deep scan** is on, addresses that did not answer get a second, slower attempt.
@@ -60,7 +60,7 @@ public static class AppHelpText
             • **MAC**: the hardware address. Labels and alerts are keyed on this.
             • **Vendor**: the maker, looked up from the first half of the MAC.
             • **Ping (ms)**: round-trip time. **-1** means the device did not answer ping. It was found another way, such as the ARP table.
-            • **TTL**: hop limit from the ping reply. Roughly 64 = Linux, Apple, Android or most IoT; 128 = Windows; 255 = routers and printers. **-1** means no ping reply.
+            • **TTL**: hop limit from the ping reply. Roughly 64 = Linux, Apple, Android or most IoT; 128 = Windows; 255 = routers and printers. **-1** means no ping reply, or (on Linux) that the system did not report it.
             • **Open ports**: common TCP ports that accepted a connection, such as 22 (SSH), 80/443 (web), 445 (file sharing) and 3389 (Remote Desktop).
             • **Advertised**: raw text the device broadcast about itself via Bonjour or UPnP.
             • **Alerts**: warnings about MAC address changes. See **Alerts**.

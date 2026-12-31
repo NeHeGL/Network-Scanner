@@ -99,7 +99,7 @@ public partial class MainViewModel
         DedupeMisplacedSavedDeviceRows();
         RemoveDuplicateIpRows();
         RecountAlive();
-        HostsView.Refresh();
+        RefreshView();
     }
 
     private void ApplyOfflineKnownDevices()

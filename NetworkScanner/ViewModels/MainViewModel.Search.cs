@@ -1,5 +1,6 @@
 using System.Collections.Specialized;
 using System.ComponentModel;
+using Avalonia.Threading;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -10,7 +11,7 @@ namespace NetworkScanner.ViewModels;
 /// <summary>Search box: filters the grid to rows where any column contains the text.</summary>
 public partial class MainViewModel
 {
-    /// <summary>Every HostEntry property shown in a column; rows re-filter live when these change.</summary>
+    /// <summary>Every HostEntry property shown in a column; rows re-filter when these change.</summary>
     private static readonly string[] SearchableProperties =
     [
         nameof(HostEntry.IpAddress), nameof(HostEntry.Owner), nameof(HostEntry.Location),
@@ -32,21 +33,62 @@ public partial class MainViewModel
     {
         HostsView.Filter = item => item is HostEntry host && MatchesSearch(host);
 
-        // Re-filter rows whose values change mid-scan (e.g. a host name arrives after the row was added).
-        if (HostsView is ICollectionViewLiveShaping live && live.CanChangeLiveFiltering)
+        // The grid's view does not re-filter by itself when a row's values change mid-scan.
+        Hosts.CollectionChanged += OnHostsCollectionChanged;
+        ((INotifyCollectionChanged)HostsView).CollectionChanged += (_, _) => UpdateSearchSummary();
+    }
+
+    private readonly HashSet<HostEntry> _searchWatched = [];
+    private bool _searchRefreshQueued;
+
+    private void OnHostsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (e.Action == NotifyCollectionChangedAction.Reset)
         {
-            foreach (var property in SearchableProperties)
-                live.LiveFilteringProperties.Add(property);
-            live.IsLiveFiltering = true;
+            foreach (var host in _searchWatched)
+                host.PropertyChanged -= OnSearchedValueChanged;
+            _searchWatched.Clear();
+            return;
         }
 
-        ((INotifyCollectionChanged)HostsView).CollectionChanged += (_, _) => UpdateSearchSummary();
+        foreach (HostEntry host in e.OldItems ?? Array.Empty<HostEntry>())
+        {
+            if (_searchWatched.Remove(host))
+                host.PropertyChanged -= OnSearchedValueChanged;
+        }
+
+        foreach (HostEntry host in e.NewItems ?? Array.Empty<HostEntry>())
+        {
+            if (_searchWatched.Add(host))
+                host.PropertyChanged += OnSearchedValueChanged;
+        }
+    }
+
+    private void OnSearchedValueChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (!HasSearchText || _searchRefreshQueued || !SearchableProperties.Contains(e.PropertyName))
+            return;
+
+        // Many values change at once; refresh the view a single time for all of them.
+        _searchRefreshQueued = true;
+        Dispatcher.UIThread.Post(() =>
+        {
+            _searchRefreshQueued = false;
+            RefreshView();
+        }, DispatcherPriority.Background);
+    }
+
+    /// <summary>Not allowed while a cell is being edited, so it waits for the next change then.</summary>
+    private void RefreshView()
+    {
+        if (!HostsView.IsEditingItem)
+            HostsView.Refresh();
     }
 
     partial void OnSearchTextChanged(string value)
     {
         OnPropertyChanged(nameof(HasSearchText));
-        HostsView.Refresh();
+        RefreshView();
         UpdateSearchSummary();
     }
 

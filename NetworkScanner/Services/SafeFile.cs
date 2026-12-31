@@ -62,9 +62,7 @@ public static class AppLog
 {
     private static readonly object Lock = new();
 
-    public static string LogPath { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "NetworkScanner",
+    public static string LogPath { get; } = Path.Combine(AppPaths.DataDirectory,
         "app.log");
 
     public static void Write(string message, Exception? error = null)

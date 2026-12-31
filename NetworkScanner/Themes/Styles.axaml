@@ -1,0 +1,99 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Style Selector="Window">
+        <Setter Property="Background" Value="{DynamicResource WindowBackgroundBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ControlForegroundBrush}"/>
+        <Setter Property="FontSize" Value="12.5"/>
+    </Style>
+
+    <Style Selector="Button">
+        <Setter Property="Padding" Value="12,6"/>
+        <Setter Property="MinWidth" Value="72"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    </Style>
+
+    <Style Selector="Button.primary /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource PrimaryButtonBackgroundBrush}"/>
+        <Setter Property="Foreground" Value="White"/>
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource PrimaryButtonHoverBackgroundBrush}"/>
+        <Setter Property="Foreground" Value="White"/>
+    </Style>
+    <Style Selector="Button.primary:disabled">
+        <Setter Property="Opacity" Value="0.5"/>
+    </Style>
+
+    <Style Selector="Button.link">
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="MinWidth" Value="0"/>
+        <Setter Property="MinHeight" Value="0"/>
+        <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.link /template/ ContentPresenter">
+        <Setter Property="Background" Value="Transparent"/>
+    </Style>
+
+    <Style Selector="DataGrid">
+        <Setter Property="Background" Value="{DynamicResource DataGridBackgroundBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource DataGridGridLineBrush}"/>
+        <Setter Property="VerticalGridLinesBrush" Value="{DynamicResource DataGridGridLineBrush}"/>
+    </Style>
+    <Style Selector="DataGridColumnHeader">
+        <Setter Property="Padding" Value="6,5"/>
+        <Setter Property="MinHeight" Value="28"/>
+        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ControlForegroundBrush}"/>
+    </Style>
+    <Style Selector="DataGridCell">
+        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="MinHeight" Value="24"/>
+    </Style>
+    <Style Selector="DataGridCell TextBlock">
+        <Setter Property="Margin" Value="6,0"/>
+    </Style>
+    <Style Selector="DataGridCell TextBox">
+        <Setter Property="MinHeight" Value="22"/>
+        <Setter Property="Padding" Value="5,1"/>
+    </Style>
+
+    <!-- Row colours. Later styles win: stripe, then not online, gateway, this PC, selection. -->
+    <Style Selector="DataGridRow">
+        <Setter Property="Background" Value="{DynamicResource DataGridBackgroundBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource DataGridForegroundBrush}"/>
+    </Style>
+    <Style Selector="DataGridRow.alt">
+        <Setter Property="Background" Value="{DynamicResource DataGridAlternatingRowBrush}"/>
+    </Style>
+    <Style Selector="DataGridRow.inactive">
+        <Setter Property="Background" Value="{DynamicResource InactiveRowBackgroundBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource InactiveRowForegroundBrush}"/>
+    </Style>
+    <Style Selector="DataGridRow.gateway">
+        <Setter Property="Background" Value="{DynamicResource GatewayHighlightBrush}"/>
+    </Style>
+    <Style Selector="DataGridRow.localpc">
+        <Setter Property="Background" Value="{DynamicResource LocalPcHighlightBrush}"/>
+    </Style>
+    <Style Selector="DataGridRow:selected">
+        <Setter Property="Background" Value="{DynamicResource DataGridSelectionBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource DataGridSelectionForegroundBrush}"/>
+    </Style>
+    <!-- The row background above shows the selection, so the built-in overlay is not needed. -->
+    <Style Selector="DataGridRow /template/ Rectangle#BackgroundRectangle">
+        <Setter Property="IsVisible" Value="False"/>
+    </Style>
+
+    <Style Selector="TextBlock.alert">
+        <Setter Property="Foreground" Value="{DynamicResource AlertForegroundBrush}"/>
+    </Style>
+    <Style Selector="TextBlock.alert.active">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="ToolTip.Tip" Value="Click: set identity baseline to this row's current MAC and clear the alert"/>
+    </Style>
+</Styles>

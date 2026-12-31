@@ -2,10 +2,12 @@
 bin/
 obj/
 publish/
+build/
 .vs/
 *.user
 *.suo
 NetworkScanner.exe
+network-scanner
 *.zip
 
 # Temporary download from Data/update-oui.ps1

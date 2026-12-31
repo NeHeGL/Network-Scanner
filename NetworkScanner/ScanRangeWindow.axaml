@@ -1,0 +1,25 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="NetworkScanner.ScanRangeWindow"
+        Title="Scan range"
+        Icon="/Assets/AppIcon.ico"
+        Width="480"
+        SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+    <StackPanel Margin="16">
+        <TextBlock Text="IPv4 addresses to scan (ping sweep):" Margin="0,0,0,8"/>
+        <TextBox x:Name="RangeBox" FontSize="14" Margin="0,0,0,10"/>
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" FontSize="12"
+                   Foreground="{DynamicResource SubtleTextBrush}"
+                   Text="Examples: 192.168.1.0/24 · 10.0.0.1-10.0.0.50 · 172.16.5.10"/>
+        <TextBlock x:Name="DetectedHint" TextWrapping="Wrap" FontSize="12"
+                   Foreground="{DynamicResource SubtleTextBrush}"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0" Spacing="8">
+            <Button Content="Use detected network" Click="UseDetected_OnClick"/>
+            <Button Content="OK" Classes="primary" Width="88" IsDefault="True" Click="Ok_OnClick"/>
+            <Button Content="Cancel" Width="88" IsCancel="True" Click="Cancel_OnClick"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

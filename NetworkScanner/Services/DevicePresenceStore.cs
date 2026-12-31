@@ -12,9 +12,7 @@ public sealed class DevicePresenceStore
 
     public DevicePresenceStore()
     {
-        var dir = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "NetworkScanner");
+        var dir = AppPaths.DataDirectory;
         Directory.CreateDirectory(dir);
         _filePath = Path.Combine(dir, "device-presence.json");
         Load();

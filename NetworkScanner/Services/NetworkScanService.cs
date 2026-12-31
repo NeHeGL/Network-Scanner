@@ -189,7 +189,8 @@ public sealed class NetworkScanService
             HostUpdated?.Invoke(new HostEntry
             {
                 IpAddress = pair.Key,
-                Advertised = pair.Value
+                Advertised = pair.Value,
+                Status = "" // text only: the default "Unknown" would mark an online row as not online
             });
         }
     }

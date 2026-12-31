@@ -1,26 +1,34 @@
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Documents;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Documents;
+using Avalonia.Interactivity;
+using Avalonia.Media;
 using NetworkScanner.Services;
 
 namespace NetworkScanner;
 
 public partial class HelpWindow : Window
 {
+    public HelpWindow() : this([])
+    {
+    }
+
     public HelpWindow(IReadOnlyList<HelpTopic> topics)
     {
         InitializeComponent();
         FooterText.Text = $"{AppHelpText.VersionText}  ·  {AppHelpText.Author}";
         TopicList.ItemsSource = topics;
-        TopicList.SelectedIndex = 0;
+        if (topics.Count > 0)
+            TopicList.SelectedIndex = 0;
+        Opened += (_, _) => CloseButton.Focus(); // Esc only reaches a window that has focus
     }
 
-    private void TopicList_OnSelectionChanged(object sender, SelectionChangedEventArgs e)
+    private void TopicList_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (TopicList.SelectedItem is HelpTopic topic)
         {
             Render(topic);
-            ContentScroller.ScrollToTop();
+            ContentScroller.ScrollToHome();
         }
     }
 
@@ -31,7 +39,7 @@ public partial class HelpWindow : Window
         {
             Text = topic.Title,
             FontSize = 22,
-            FontWeight = FontWeights.SemiBold,
+            FontWeight = FontWeight.SemiBold,
             Margin = new Thickness(0, 0, 0, 12)
         });
 
@@ -47,17 +55,19 @@ public partial class HelpWindow : Window
                 {
                     Text = line[3..],
                     FontSize = 15,
-                    FontWeight = FontWeights.SemiBold,
+                    FontWeight = FontWeight.SemiBold,
                     Margin = new Thickness(0, 14, 0, 6)
                 };
-                heading.SetResourceReference(TextBlock.ForegroundProperty, "AccentBrush");
+                heading[!TextBlock.ForegroundProperty] = heading.GetResourceObservable("AccentBrush").ToBinding();
                 ContentPanel.Children.Add(heading);
             }
             else if (line.StartsWith("• ", StringComparison.Ordinal))
             {
-                var grid = new Grid { Margin = new Thickness(6, 0, 0, 5) };
-                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(16) });
-                grid.ColumnDefinitions.Add(new ColumnDefinition());
+                var grid = new Grid
+                {
+                    ColumnDefinitions = new ColumnDefinitions("16,*"),
+                    Margin = new Thickness(6, 0, 0, 5)
+                };
                 grid.Children.Add(new TextBlock { Text = "•", FontSize = 13.5 });
                 var text = BuildText(line[2..]);
                 Grid.SetColumn(text, 1);
@@ -88,14 +98,14 @@ public partial class HelpWindow : Window
         {
             if (parts[i].Length == 0)
                 continue;
-            Inline run = new Run(parts[i]);
+            var run = new Run(parts[i]);
             if (i % 2 == 1)
-                run = new Bold(run);
-            block.Inlines.Add(run);
+                run.FontWeight = FontWeight.Bold;
+            block.Inlines!.Add(run);
         }
 
         return block;
     }
 
-    private void Close_OnClick(object sender, RoutedEventArgs e) => Close();
+    private void Close_OnClick(object? sender, RoutedEventArgs e) => Close();
 }

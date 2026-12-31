@@ -2,8 +2,8 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Net;
 using System.Text.RegularExpressions;
-using System.Windows;
-using System.Windows.Data;
+using Avalonia.Collections;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NetworkScanner.Models;
@@ -75,13 +75,13 @@ public partial class MainViewModel : ObservableObject
 
     public ObservableCollection<HostEntry> Hosts { get; } = [];
 
-    public ICollectionView HostsView { get; }
+    public DataGridCollectionView HostsView { get; }
 
     public MainViewModel()
     {
-        HostsView = CollectionViewSource.GetDefaultView(Hosts);
+        HostsView = new DataGridCollectionView(Hosts);
         HostsView.SortDescriptions.Add(
-            new SortDescription(nameof(HostEntry.IpSortKey), ListSortDirection.Ascending));
+            DataGridSortDescription.FromPath(nameof(HostEntry.IpSortKey)));
         InitializeSearch();
 
         _scanService.HostUpdated += OnHostUpdated;
@@ -396,7 +396,7 @@ public partial class MainViewModel : ObservableObject
 
     private void OnResidualProgress(int found, int stillWatching)
     {
-        Application.Current.Dispatcher.Invoke(() =>
+        Dispatcher.UIThread.Invoke(() =>
         {
             if (!IsListening)
                 return;
@@ -419,7 +419,7 @@ public partial class MainViewModel : ObservableObject
 
     private void OnQuietHostAbandoned(string ipAddress)
     {
-        Application.Current.Dispatcher.Invoke(() =>
+        Dispatcher.UIThread.Invoke(() =>
         {
             if (!_hostIndex.TryGetValue(ipAddress, out var row))
                 return;
@@ -431,7 +431,7 @@ public partial class MainViewModel : ObservableObject
 
     private void OnBackgroundWorkCompleted()
     {
-        Application.Current.Dispatcher.Invoke(() =>
+        Dispatcher.UIThread.Invoke(() =>
         {
             EnsureGatewayRowVisible();
             ApplyDisplayModes();
@@ -458,7 +458,7 @@ public partial class MainViewModel : ObservableObject
 
     private void OnProgressChanged(int completed, int total)
     {
-        Application.Current.Dispatcher.Invoke(() =>
+        Dispatcher.UIThread.Invoke(() =>
         {
             if (total > 0)
                 ScanProgress = completed * 100.0 / total;
@@ -468,7 +468,7 @@ public partial class MainViewModel : ObservableObject
 
     private void OnHostUpdated(HostEntry incoming)
     {
-        Application.Current.Dispatcher.Invoke(() =>
+        Dispatcher.UIThread.Invoke(() =>
         {
             if (_hostIndex.TryGetValue(incoming.IpAddress, out var existing))
             {
@@ -651,7 +651,7 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void ExitApplication() => Application.Current.Shutdown();
+    private void ExitApplication() => Dialogs.MainWindow?.Close();
 
     private void MigrateLabelsAfterMacChanges()
     {

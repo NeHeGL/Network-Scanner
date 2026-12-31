@@ -1,0 +1,47 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="NetworkScanner.HelpWindow"
+        Title="Network Scanner Help"
+        Icon="/Assets/AppIcon.ico"
+        Height="600"
+        Width="820"
+        MinHeight="400"
+        MinWidth="600"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom"
+                Background="{DynamicResource PanelBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="16,10">
+            <DockPanel>
+                <Button x:Name="CloseButton" DockPanel.Dock="Right" Content="Close" IsDefault="True" IsCancel="True" Click="Close_OnClick"/>
+                <TextBlock x:Name="FooterText" VerticalAlignment="Center"
+                           Foreground="{DynamicResource SubtleTextBrush}"/>
+            </DockPanel>
+        </Border>
+
+        <Border DockPanel.Dock="Left"
+                Width="200"
+                Background="{DynamicResource PanelBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="0,0,1,0"
+                Padding="8,12">
+            <ListBox x:Name="TopicList"
+                     Background="Transparent"
+                     FontSize="13.5"
+                     SelectionChanged="TopicList_OnSelectionChanged">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Title}"/>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+
+        <ScrollViewer x:Name="ContentScroller" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel x:Name="ContentPanel" Margin="28,20,28,24" MaxWidth="720" HorizontalAlignment="Left"/>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

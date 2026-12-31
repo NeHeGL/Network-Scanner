@@ -12,9 +12,7 @@ public sealed class DeviceBaselineStore
 
     public DeviceBaselineStore()
     {
-        var dir = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "NetworkScanner");
+        var dir = AppPaths.DataDirectory;
         Directory.CreateDirectory(dir);
         _filePath = Path.Combine(dir, "device-baseline.json");
         Load();

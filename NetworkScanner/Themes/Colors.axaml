@@ -1,0 +1,65 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="PanelBackgroundBrush" Color="#F5F5F5"/>
+            <SolidColorBrush x:Key="ControlBackgroundBrush" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="ControlForegroundBrush" Color="#1A1A1A"/>
+            <SolidColorBrush x:Key="BorderBrush" Color="#D4D4D4"/>
+            <SolidColorBrush x:Key="ButtonBackgroundBrush" Color="#F0F0F0"/>
+            <SolidColorBrush x:Key="ButtonHoverBackgroundBrush" Color="#E2E2E2"/>
+            <SolidColorBrush x:Key="PrimaryButtonBackgroundBrush" Color="#2B579A"/>
+            <SolidColorBrush x:Key="PrimaryButtonHoverBackgroundBrush" Color="#3269B8"/>
+            <SolidColorBrush x:Key="MenuPopupBackgroundBrush" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="MenuHoverBackgroundBrush" Color="#E8E8E8"/>
+            <SolidColorBrush x:Key="MenuDisabledForegroundBrush" Color="#A0A0A0"/>
+            <SolidColorBrush x:Key="MenuSeparatorBrush" Color="#C8C8C8"/>
+            <SolidColorBrush x:Key="DataGridSelectionBrush" Color="#D6E8F7"/>
+            <SolidColorBrush x:Key="DataGridSelectionForegroundBrush" Color="#1A1A1A"/>
+            <SolidColorBrush x:Key="AccentBrush" Color="#2B579A"/>
+            <SolidColorBrush x:Key="GatewayAccentBrush" Color="#0D7C66"/>
+            <SolidColorBrush x:Key="GatewayHighlightBrush" Color="#E6F7F3"/>
+            <SolidColorBrush x:Key="LocalPcAccentBrush" Color="#9A6700"/>
+            <SolidColorBrush x:Key="LocalPcHighlightBrush" Color="#FFF4E5"/>
+            <SolidColorBrush x:Key="SubtleTextBrush" Color="#8A8A9A"/>
+            <SolidColorBrush x:Key="AlertForegroundBrush" Color="#C62828"/>
+            <SolidColorBrush x:Key="DataGridBackgroundBrush" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="DataGridForegroundBrush" Color="#1A1A1A"/>
+            <SolidColorBrush x:Key="DataGridAlternatingRowBrush" Color="#F2F5F9"/>
+            <SolidColorBrush x:Key="InactiveRowForegroundBrush" Color="#8A8A9A"/>
+            <SolidColorBrush x:Key="InactiveRowBackgroundBrush" Color="#F0F2F5"/>
+            <SolidColorBrush x:Key="DataGridGridLineBrush" Color="#E8E8E8"/>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#1E1E1E"/>
+            <SolidColorBrush x:Key="PanelBackgroundBrush" Color="#252526"/>
+            <SolidColorBrush x:Key="ControlBackgroundBrush" Color="#2D2D30"/>
+            <SolidColorBrush x:Key="ControlForegroundBrush" Color="#E8E8E8"/>
+            <SolidColorBrush x:Key="BorderBrush" Color="#3F3F46"/>
+            <SolidColorBrush x:Key="ButtonBackgroundBrush" Color="#333337"/>
+            <SolidColorBrush x:Key="ButtonHoverBackgroundBrush" Color="#3E3E42"/>
+            <SolidColorBrush x:Key="PrimaryButtonBackgroundBrush" Color="#3884D8"/>
+            <SolidColorBrush x:Key="PrimaryButtonHoverBackgroundBrush" Color="#4A97EB"/>
+            <SolidColorBrush x:Key="MenuPopupBackgroundBrush" Color="#2D2D30"/>
+            <SolidColorBrush x:Key="MenuHoverBackgroundBrush" Color="#3E3E42"/>
+            <SolidColorBrush x:Key="MenuDisabledForegroundBrush" Color="#6A6A6A"/>
+            <SolidColorBrush x:Key="MenuSeparatorBrush" Color="#7A7A82"/>
+            <SolidColorBrush x:Key="DataGridSelectionBrush" Color="#3E4A5C"/>
+            <SolidColorBrush x:Key="DataGridSelectionForegroundBrush" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="AccentBrush" Color="#6CB4EE"/>
+            <SolidColorBrush x:Key="GatewayAccentBrush" Color="#5CD6B3"/>
+            <SolidColorBrush x:Key="GatewayHighlightBrush" Color="#1E3D34"/>
+            <SolidColorBrush x:Key="LocalPcAccentBrush" Color="#E8B84A"/>
+            <SolidColorBrush x:Key="LocalPcHighlightBrush" Color="#3D3520"/>
+            <SolidColorBrush x:Key="SubtleTextBrush" Color="#9A9A9A"/>
+            <SolidColorBrush x:Key="AlertForegroundBrush" Color="#FF7B7B"/>
+            <SolidColorBrush x:Key="DataGridBackgroundBrush" Color="#252526"/>
+            <SolidColorBrush x:Key="DataGridForegroundBrush" Color="#E8E8E8"/>
+            <SolidColorBrush x:Key="DataGridAlternatingRowBrush" Color="#2A2D2E"/>
+            <SolidColorBrush x:Key="InactiveRowForegroundBrush" Color="#7A7A7A"/>
+            <SolidColorBrush x:Key="InactiveRowBackgroundBrush" Color="#2D2D30"/>
+            <SolidColorBrush x:Key="DataGridGridLineBrush" Color="#5A5A64"/>
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>
