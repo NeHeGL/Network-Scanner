@@ -28,6 +28,12 @@ Your router's device list is usually a wall of cryptic host names, MAC addresses
 
 ## What's New
 
+### v2.0.1
+
+- **Fixed:** the **Advertised** column could stay empty. The app now asks on every network adapter, not only the one the system picked.
+- **Fixed:** Bonjour replies were not being read. Devices now show their service and friendly name.
+- **Fixed:** the UPnP search request was malformed, so some devices could ignore it.
+
 ### v2.0.0
 
 - The interface is rebuilt in Avalonia, so the same program now runs on Linux as well as Windows, and builds on macOS. Your labels and settings carry over.

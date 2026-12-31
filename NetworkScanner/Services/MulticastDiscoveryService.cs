@@ -1,9 +1,9 @@
 using System.Collections.Concurrent;
 using System.IO;
 using System.Net;
+using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Text;
-using System.Text.RegularExpressions;
 
 namespace NetworkScanner.Services;
 
@@ -12,13 +12,7 @@ namespace NetworkScanner.Services;
 /// </summary>
 public static class MulticastDiscoveryService
 {
-    private static readonly Regex MdnsServiceNameRegex = new(
-        @"[\w\-\.]+\._(?:tcp|udp)\.local",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
-
-    private static readonly Regex MdnsHostRegex = new(
-        @"[\w\-\.]+\.local",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
+    private const string ServiceListName = "_services._dns-sd._udp.local";
 
     public static async Task<IReadOnlyDictionary<string, string>> CollectAsync(
         TimeSpan listenDuration,
@@ -26,83 +20,93 @@ public static class MulticastDiscoveryService
     {
         var hintsByIp = new ConcurrentDictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
 
-        using var ssdp = CreateUdpSocket();
-        using var mdns = CreateUdpSocket();
-        try
-        {
-            mdns.JoinMulticastGroup(IPAddress.Parse("224.0.0.251"));
-        }
-        catch
-        {
-            // Multicast may be unavailable on some interfaces.
-        }
-
-        var ssdpSearch = Encoding.UTF8.GetBytes(
-            """
-            M-SEARCH * HTTP/1.1
-            HOST: 239.255.255.250:1900
-            MAN: "ssdp:discover"
-            MX: 2
-            ST: ssdp:all
-
-            """.Replace("\n", "\r\n"));
-
-        var mdnsQuery = BuildMdnsPtrQuery("_services._dns-sd._udp.local");
-
-        try
-        {
-            await ssdp.SendAsync(ssdpSearch, new IPEndPoint(IPAddress.Parse("239.255.255.250"), 1900), cancellationToken);
-        }
-        catch
-        {
-            // Best-effort.
-        }
-
-        try
-        {
-            await mdns.SendAsync(mdnsQuery, new IPEndPoint(IPAddress.Parse("224.0.0.251"), 5353), cancellationToken);
-        }
-        catch
-        {
-            // Best-effort.
-        }
-
         using var listenCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         listenCts.CancelAfter(listenDuration + TimeSpan.FromMilliseconds(300));
 
+        // One pair of sockets per network adapter. Left to itself the system sends multicast out of just
+        // one adapter, often not the one the devices are on, and then nothing answers.
+        var listeners = LocalAddresses().Select(local => ListenAsync(local, hintsByIp, listenCts.Token));
         try
         {
-            await Task.WhenAll(
-                ReceiveUntilAsync(ssdp, listenCts.Token, (ip, data) => ParseSsdp(ip, data, hintsByIp)),
-                ReceiveUntilAsync(mdns, listenCts.Token, (ip, data) => ParseMdns(ip, data, hintsByIp)));
+            await Task.WhenAll(listeners);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             throw;
         }
-        catch (OperationCanceledException)
-        {
-            // Listen window elapsed.
-        }
         catch
         {
             // Best-effort.
         }
 
+        cancellationToken.ThrowIfCancellationRequested();
         return hintsByIp.ToDictionary(
             static pair => pair.Key,
             static pair => FormatHints(pair.Value),
             StringComparer.OrdinalIgnoreCase);
     }
 
-    private static UdpClient CreateUdpSocket()
+    private static IEnumerable<IPAddress> LocalAddresses()
+        => NetworkInterface.GetAllNetworkInterfaces()
+            .Where(static n => n.OperationalStatus == OperationalStatus.Up
+                && n.NetworkInterfaceType != NetworkInterfaceType.Loopback
+                && n.SupportsMulticast)
+            .SelectMany(static n => n.GetIPProperties().UnicastAddresses)
+            .Select(static u => u.Address)
+            .Where(static a => a.AddressFamily == AddressFamily.InterNetwork)
+            .ToList();
+
+    private static async Task ListenAsync(
+        IPAddress local,
+        ConcurrentDictionary<string, HashSet<string>> hintsByIp,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var ssdp = CreateUdpSocket(local);
+            using var mdns = CreateUdpSocket(local);
+            var mdnsGroup = new IPEndPoint(IPAddress.Parse("224.0.0.251"), 5353);
+
+            await ssdp.SendAsync(BuildSsdpSearch(), new IPEndPoint(IPAddress.Parse("239.255.255.250"), 1900), cancellationToken);
+            await mdns.SendAsync(BuildMdnsPtrQuery(ServiceListName), mdnsGroup, cancellationToken);
+
+            var asked = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            await Task.WhenAll(
+                ReceiveUntilAsync(ssdp, cancellationToken, (ip, data) => ParseSsdp(ip, data, hintsByIp)),
+                ReceiveUntilAsync(mdns, cancellationToken, (ip, data) =>
+                {
+                    // The first answers list the kinds of service; asking for each gives the devices' names.
+                    foreach (var service in ParseMdns(ip, data, hintsByIp))
+                    {
+                        if (asked.Count < 40 && asked.Add(service))
+                            _ = mdns.SendAsync(BuildMdnsPtrQuery(service), mdnsGroup, cancellationToken).AsTask();
+                    }
+                }));
+        }
+        catch
+        {
+            // An adapter without multicast is skipped.
+        }
+    }
+
+    private static UdpClient CreateUdpSocket(IPAddress local)
     {
         var client = new UdpClient(AddressFamily.InterNetwork);
-        client.Client.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
-        client.Client.Bind(new IPEndPoint(IPAddress.Any, 0));
-        client.Client.ReceiveTimeout = 200;
+        client.Client.Bind(new IPEndPoint(local, 0));
+        client.Client.SetSocketOption(SocketOptionLevel.IP, SocketOptionName.MulticastInterface, local.GetAddressBytes());
         return client;
     }
+
+    // Built line by line: every line ends CR LF and an empty line ends the request.
+    private static byte[] BuildSsdpSearch()
+        => Encoding.ASCII.GetBytes(string.Join("\r\n",
+            "M-SEARCH * HTTP/1.1",
+            "HOST: 239.255.255.250:1900",
+            "MAN: \"ssdp:discover\"",
+            "MX: 2",
+            "ST: ssdp:all",
+            "",
+            ""));
 
     private static async Task ReceiveUntilAsync(
         UdpClient client,
@@ -168,27 +172,107 @@ public static class MulticastDiscoveryService
         }
     }
 
-    private static void ParseMdns(string ip, byte[] data, ConcurrentDictionary<string, HashSet<string>> map)
+    /// <summary>Reads a DNS reply; returns any kinds of service it lists.</summary>
+    private static List<string> ParseMdns(string ip, byte[] data, ConcurrentDictionary<string, HashSet<string>> map)
     {
+        var services = new List<string>();
         if (data.Length < 12)
-            return;
+            return services;
 
-        var ascii = Encoding.UTF8.GetString(data);
-        foreach (Match match in MdnsServiceNameRegex.Matches(ascii))
-            AddHint(map, ip, $"mDNS {match.Value}");
-
-        foreach (Match match in MdnsHostRegex.Matches(ascii))
+        var questions = ReadUInt16(data, 4);
+        var records = ReadUInt16(data, 6) + ReadUInt16(data, 8) + ReadUInt16(data, 10);
+        var pos = 12;
+        for (var i = 0; i < questions; i++)
         {
-            var name = match.Value;
-            if (name.Contains("._tcp.", StringComparison.OrdinalIgnoreCase) ||
-                name.Contains("._udp.", StringComparison.OrdinalIgnoreCase) ||
-                name.StartsWith("_", StringComparison.Ordinal))
-                continue;
-            if (name.Equals("local", StringComparison.OrdinalIgnoreCase))
-                continue;
-
-            AddHint(map, ip, $"mDNS {name}");
+            if (ReadDnsName(data, ref pos) is null)
+                return services;
+            pos += 4;
         }
+
+        for (var i = 0; i < records; i++)
+        {
+            var owner = ReadDnsName(data, ref pos);
+            if (owner is null || pos + 10 > data.Length)
+                break;
+            var type = ReadUInt16(data, pos);
+            var length = ReadUInt16(data, pos + 8);
+            var rdata = pos + 10;
+            pos = rdata + length;
+            if (pos > data.Length)
+                break;
+
+            if (type == 12) // PTR
+            {
+                var at = rdata;
+                var target = ReadDnsName(data, ref at);
+                if (target is null)
+                    continue;
+                if (owner.Equals(ServiceListName, StringComparison.OrdinalIgnoreCase))
+                {
+                    services.Add(target);
+                    AddHint(map, ip, ShortName(target));
+                }
+                else if (owner.EndsWith(".local", StringComparison.OrdinalIgnoreCase) &&
+                         target.EndsWith("." + owner, StringComparison.OrdinalIgnoreCase))
+                {
+                    AddHint(map, ip, $"{ShortName(owner)} {target[..^(owner.Length + 1)]}");
+                }
+            }
+            else if (type == 33 && length > 6) // SRV: the device's host name
+            {
+                var at = rdata + 6;
+                var host = ReadDnsName(data, ref at);
+                if (!string.IsNullOrEmpty(host))
+                    AddHint(map, ip, host);
+            }
+            else if (type == 1) // A
+            {
+                AddHint(map, ip, owner);
+            }
+        }
+
+        return services;
+    }
+
+    private static string ShortName(string service)
+        => service.EndsWith(".local", StringComparison.OrdinalIgnoreCase) ? service[..^6] : service;
+
+    private static int ReadUInt16(byte[] data, int at) => (data[at] << 8) | data[at + 1];
+
+    /// <summary>A DNS name: length-prefixed labels, possibly pointing back into the message.</summary>
+    private static string? ReadDnsName(byte[] data, ref int pos)
+    {
+        var labels = new List<string>();
+        var at = pos;
+        var jumps = 0;
+        while (at < data.Length)
+        {
+            int length = data[at];
+            if (length == 0)
+            {
+                if (jumps == 0)
+                    pos = at + 1;
+                return string.Join('.', labels);
+            }
+
+            if ((length & 0xC0) == 0xC0)
+            {
+                if (at + 1 >= data.Length || ++jumps > 16)
+                    return null;
+                if (jumps == 1)
+                    pos = at + 2;
+                at = ((length & 0x3F) << 8) | data[at + 1];
+                continue;
+            }
+
+            if (length > 63 || at + 1 + length > data.Length)
+                return null;
+            var label = Encoding.UTF8.GetString(data, at + 1, length);
+            labels.Add(new string(label.Where(static c => !char.IsControl(c)).ToArray()));
+            at += 1 + length;
+        }
+
+        return null;
     }
 
     private static string? ReadHttpHeader(string block, string name)
@@ -208,7 +292,12 @@ public static class MulticastDiscoveryService
     {
         List<string> ordered;
         lock (hints)
-            ordered = hints.OrderBy(static h => h, StringComparer.OrdinalIgnoreCase).ToList();
+            // Named services first ("_ipp._tcp Laser"), then the rest; the long UPnP lines last.
+            ordered = hints
+                .Where(h => !hints.Any(other => other.StartsWith(h + " ", StringComparison.OrdinalIgnoreCase)))
+                .OrderBy(static h => h.StartsWith("SSDP ", StringComparison.Ordinal) ? 2 : h.Contains(' ') ? 0 : 1)
+                .ThenBy(static h => h, StringComparer.OrdinalIgnoreCase)
+                .ToList();
 
         var joined = string.Join(" | ", ordered.Take(8));
         return Truncate(joined, 220);
