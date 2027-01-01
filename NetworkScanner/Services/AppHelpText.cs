@@ -73,6 +73,7 @@ public static class AppHelpText
             ## Right-click a row
             • **Copy IP** or **Copy row** to the clipboard.
             • **Clear alert (accept current MAC)**: see **Alerts**.
+            • **Forget this device**: after asking, delete its custom labels and last-seen history, for a device that has left your network.
 
             ## Searching
             Type in the **Search** box (top right, or press **Ctrl+F**) to show only rows where any column contains that text: IP, MAC, host name, vendor, open ports, your custom labels and so on. Upper or lower case does not matter.
@@ -146,7 +147,7 @@ public static class AppHelpText
             • **Stop**: cancel a scan in progress.
             • **Set scan range…**: see **Scan range**.
             • **Scan on startup**: scan automatically when the app opens.
-            • **Deep scan**: after the normal scan, retry addresses that did not answer. Slower, but finds sleeping devices.
+            • **Deep scan**: after the normal scan, retry addresses that did not answer. Slower, but finds sleeping devices; a few last tries run before it finishes.
 
             ## View
             • **Columns**: show or hide individual columns, or **Show all columns**.

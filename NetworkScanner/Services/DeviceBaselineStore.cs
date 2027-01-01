@@ -99,6 +99,22 @@ public sealed class DeviceBaselineStore
         return alertCount;
     }
 
+    /// <summary>Drops the expected identities recorded for a device the user removed.</summary>
+    public void Forget(string mac)
+    {
+        lock (_lock)
+        {
+            var keys = _identities.Where(p => MacAddressHelper.AreEqual(p.Value.Mac, mac))
+                .Select(p => p.Key).ToList();
+            if (keys.Count == 0)
+                return;
+
+            foreach (var key in keys)
+                _identities.Remove(key);
+            Persist();
+        }
+    }
+
     private void PruneLegacyWeakIdentityKeys()
     {
         foreach (var key in _identities.Keys.ToList())

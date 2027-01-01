@@ -47,6 +47,15 @@ public sealed class DevicePresenceStore
         }
     }
 
+    public void Remove(string mac)
+    {
+        lock (_lock)
+        {
+            if (_byMac.Remove(NormalizeMac(mac)))
+                Persist();
+        }
+    }
+
     private static string NormalizeMac(string mac)
         => mac.Replace('-', ':').ToUpperInvariant();
 
@@ -79,7 +88,15 @@ public sealed class DevicePresenceStore
             ByMac = new Dictionary<string, PresenceRecord>(_byMac, StringComparer.OrdinalIgnoreCase)
         };
         var json = JsonSerializer.Serialize(data, new JsonSerializerOptions { WriteIndented = true });
-        SafeFile.WriteAllTextAtomic(_filePath, json);
+        try
+        {
+            SafeFile.WriteAllTextAtomic(_filePath, json);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Last-seen times are saved again on the next sighting; never stop a scan over them.
+            AppLog.Write("Could not save the last-seen devices file", ex);
+        }
     }
 
     private sealed class PresenceFile

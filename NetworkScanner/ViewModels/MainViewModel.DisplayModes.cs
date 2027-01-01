@@ -36,6 +36,36 @@ public partial class MainViewModel
         }
     }
 
+    public static bool CanForget(HostEntry host)
+        => ArpTableService.IsResolvedMac(host.MacAddress) && !host.IsGateway && !host.IsLocalPc;
+
+    /// <summary>Deletes everything saved about a device and removes its row.</summary>
+    public void ForgetDevice(HostEntry host)
+    {
+        if (DemoData.IsEnabled || !CanForget(host))
+            return;
+
+        var mac = NormalizeMac(host.MacAddress);
+        try
+        {
+            _presence.Remove(mac);
+            _profiles.Remove(mac);
+            _baselineStore.Forget(mac);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            AppLog.Write("Could not forget a device", ex);
+            StatusText = $"Could not forget the device: {ex.Message}";
+            return;
+        }
+
+        _pendingByIp.Remove(host.IpAddress);
+        RemoveRowsMatching(row => MacAddressHelper.AreEqual(row.MacAddress, mac));
+        ApplyDisplayModes();
+        RecountAlive();
+        StatusText = "Device forgotten.";
+    }
+
     private void SeedSubnetAddressRows()
     {
         if (!ShowAllSubnetAddresses || _targets.Count == 0)

@@ -21,6 +21,7 @@ Your router's device list is usually a wall of cryptic host names, MAC addresses
 - **Custom labels:** Owner, Location and Custom Name, saved by MAC address so they survive IP changes
 - **MAC change alerts:** flags private/randomised MACs and devices whose MAC address changed
 - **Deep scan:** retries silent addresses to catch sleeping phones and IoT gear
+- **Forget this device** (right-click) removes one that has left your network
 - **Search box** (Ctrl+F) that filters every column, including MACs typed with or without separators
 - **Export to CSV**, copy the device list, and back up or restore your custom labels
 - **Dark and light themes**
@@ -28,6 +29,13 @@ Your router's device list is usually a wall of cryptic host names, MAC addresses
 - One program file, no installer
 
 ## What's New
+
+### v2.1.0
+
+- **New:** right-click a device and choose **Forget this device** to delete its labels and last-seen history, after confirming.
+- **Better:** **Deep scan** gives silent devices several more tries over about two more minutes, so more sleeping ones (smart locks, appliances) are found.
+- **Fixed:** a scan could stop partway if the file that records last-seen devices was briefly in use.
+- **Changed:** the **Stop** button only shows while a scan is running.
 
 ### v2.0.1
 
@@ -73,8 +81,9 @@ Windows may show a SmartScreen warning the first time because the exe isn't code
 1. The app scans your network when it opens (turn this off with **Scan → Scan on startup**). Press **F5** or click **Scan network** to scan again.
 2. Click a device's **Owner**, **Location** or **Custom Name** cell to label it.
 3. Type in the **Search** box to filter the list by anything: IP, MAC, name, vendor, port.
-4. Turn on **Scan → Deep scan** to find devices that are asleep.
-5. Use **Help → View help (F1)** for a full guide to every menu and column.
+4. Turn on **Scan → Deep scan** to find devices that are asleep. The list fills first; the extra tries carry on until the status bar says **Done**.
+5. To remove a device that has left your network, turn on **View → Show offline devices**, right-click it and choose **Forget this device**.
+6. Use **Help → View help (F1)** for a full guide to every menu and column.
 
 ### Demo mode
 

@@ -209,6 +209,15 @@ public sealed class DeviceProfileStore
         }
     }
 
+    public void Remove(string mac)
+    {
+        lock (_lock)
+        {
+            if (_byMac.Remove(NormalizeMac(mac)))
+                Persist();
+        }
+    }
+
     public void CopyProfile(string fromMac, string toMac)
     {
         if (!CanPersist(fromMac) || !CanPersist(toMac) || MacAddressHelper.AreEqual(fromMac, toMac))

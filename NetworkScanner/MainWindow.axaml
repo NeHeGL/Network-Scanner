@@ -144,7 +144,14 @@
                 <Button DockPanel.Dock="Left"
                         Content="Stop"
                         Command="{Binding StopScanCommand}"
-                        MinWidth="80"/>
+                        MinWidth="80">
+                    <Button.IsVisible>
+                        <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                            <Binding Path="IsScanning"/>
+                            <Binding Path="IsListening"/>
+                        </MultiBinding>
+                    </Button.IsVisible>
+                </Button>
 
                 <!-- Search: filters rows where any column contains the text. -->
                 <TextBox DockPanel.Dock="Right"
@@ -211,6 +218,8 @@
                     <Separator/>
                     <MenuItem x:Name="MenuClearAlert" Header="Clear alert (accept current MAC)"
                               Click="ClearAlert_Click"/>
+                    <Separator/>
+                    <MenuItem x:Name="MenuForget" Header="Forget this device…" Click="Forget_Click"/>
                 </ContextMenu>
             </DataGrid.ContextMenu>
             <DataGrid.Columns>

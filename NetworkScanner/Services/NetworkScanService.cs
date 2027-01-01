@@ -12,6 +12,9 @@ public sealed class NetworkScanService
     private const int QuietStartStaggerMs = 35;
     private const int QuietProgressReportMs = 250;
     private const int QuietPingTimeoutMs = 700;
+    private const int LatePassCount = 20;
+    private const int LatePassPauseMs = 4000;
+    private const int LatePassPingTimeoutMs = 1500;
 
     private static readonly int[] ProbePorts =
     [
@@ -315,6 +318,35 @@ public sealed class NetworkScanService
         ResidualProgress?.Invoke(
             discovered.Count,
             CountStillTrying(quietIps, discovered, abandoned));
+
+        await RunLatePassesAsync(
+            targets, pingByIp, macs, discovered, quietIps, advertisedByIp, cancellationToken);
+    }
+
+    /// <summary>
+    /// Power-saving Wi-Fi devices (appliances, locks) can ignore several probes in a row and
+    /// still be connected, so silent addresses get a few more widely spaced tries.
+    /// </summary>
+    private async Task RunLatePassesAsync(
+        IReadOnlyList<IPAddress> targets,
+        ConcurrentDictionary<string, HostEntry> pingByIp,
+        ConcurrentDictionary<string, string> macs,
+        ConcurrentDictionary<string, byte> discovered,
+        IReadOnlyList<IPAddress> quietIps,
+        ConcurrentDictionary<string, string> advertisedByIp,
+        CancellationToken cancellationToken)
+    {
+        for (var pass = 0; pass < LatePassCount; pass++)
+        {
+            var silent = quietIps.Where(ip => !discovered.ContainsKey(ip.ToString())).ToList();
+            if (silent.Count == 0)
+                return;
+
+            await Task.Delay(LatePassPauseMs, cancellationToken);
+            await ArpTableService.PrimeArpAsync(silent, LatePassPingTimeoutMs, maxParallelism: 48, cancellationToken);
+            await ArpTableService.RefreshArpIntoAsync(macs, cancellationToken);
+            PromoteDiscoveredFromArp(targets, pingByIp, macs, discovered, advertisedByIp, cancellationToken);
+        }
     }
 
     private async Task ArpResidualRefreshLoopAsync(

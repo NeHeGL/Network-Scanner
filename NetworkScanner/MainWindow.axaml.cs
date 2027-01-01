@@ -234,9 +234,28 @@ public partial class MainWindow : Window
         await ScanExportService.CopyHostsToClipboardAsync(Clipboard, [host], vm.MacChangeAlertsEnabled);
     }
 
+    private async void Forget_Click(object? sender, RoutedEventArgs e)
+    {
+        var host = SelectedHost();
+        if (host is null || ViewModel is not { } vm || !MainViewModel.CanForget(host))
+            return;
+
+        HostsGrid.CommitEdit();
+
+        var name = string.IsNullOrWhiteSpace(host.CustomName) ? host.IpAddress : host.CustomName;
+        var message = $"Are you sure you want to forget \"{name}\" ({host.MacAddress})?\n\n" +
+                      "Its Owner, Location, Custom Name and last-seen history will be deleted.";
+        if (host.Status == "Alive")
+            message += "\n\nThis device shows as online. If it still answers, the next scan will list it again.";
+
+        if (await Dialogs.Confirm("Forget device", message, "Forget"))
+            vm.ForgetDevice(host);
+    }
+
     private void HostsGridContextMenu_OnOpening(object? sender, CancelEventArgs e)
     {
         MenuClearAlert.IsEnabled = !string.IsNullOrWhiteSpace(SelectedHost()?.Alert);
+        MenuForget.IsEnabled = SelectedHost() is { } host && MainViewModel.CanForget(host);
     }
 
     private void ClearAlert_Click(object? sender, RoutedEventArgs e)

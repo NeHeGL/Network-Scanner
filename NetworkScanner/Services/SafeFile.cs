@@ -17,8 +17,21 @@ public static class SafeFile
     public static void WriteAllTextAtomic(string path, string contents)
     {
         var tempPath = path + ".tmp";
-        File.WriteAllText(tempPath, contents);
-        File.Move(tempPath, path, overwrite: true);
+
+        // Antivirus, backup tools or a second copy of the app can hold either file for a moment.
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                File.WriteAllText(tempPath, contents);
+                File.Move(tempPath, path, overwrite: true);
+                return;
+            }
+            catch (Exception ex) when (attempt < 5 && ex is IOException or UnauthorizedAccessException)
+            {
+                Thread.Sleep(50 * attempt);
+            }
+        }
     }
 
     /// <summary>
