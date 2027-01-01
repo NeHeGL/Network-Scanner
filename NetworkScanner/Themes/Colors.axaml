@@ -9,8 +9,8 @@
             <SolidColorBrush x:Key="BorderBrush" Color="#D4D4D4"/>
             <SolidColorBrush x:Key="ButtonBackgroundBrush" Color="#F0F0F0"/>
             <SolidColorBrush x:Key="ButtonHoverBackgroundBrush" Color="#E2E2E2"/>
-            <SolidColorBrush x:Key="PrimaryButtonBackgroundBrush" Color="#2B579A"/>
-            <SolidColorBrush x:Key="PrimaryButtonHoverBackgroundBrush" Color="#3269B8"/>
+            <SolidColorBrush x:Key="PrimaryButtonBackgroundBrush" Color="#34465F"/>
+            <SolidColorBrush x:Key="PrimaryButtonHoverBackgroundBrush" Color="#425879"/>
             <SolidColorBrush x:Key="MenuPopupBackgroundBrush" Color="#FFFFFF"/>
             <SolidColorBrush x:Key="MenuHoverBackgroundBrush" Color="#E8E8E8"/>
             <SolidColorBrush x:Key="MenuDisabledForegroundBrush" Color="#A0A0A0"/>
@@ -27,6 +27,8 @@
             <SolidColorBrush x:Key="DataGridBackgroundBrush" Color="#FFFFFF"/>
             <SolidColorBrush x:Key="DataGridForegroundBrush" Color="#1A1A1A"/>
             <SolidColorBrush x:Key="DataGridAlternatingRowBrush" Color="#F2F5F9"/>
+            <SolidColorBrush x:Key="DataGridHeaderBackgroundBrush" Color="#34465F"/>
+            <SolidColorBrush x:Key="DataGridHeaderForegroundBrush" Color="#FFFFFF"/>
             <SolidColorBrush x:Key="InactiveRowForegroundBrush" Color="#8A8A9A"/>
             <SolidColorBrush x:Key="InactiveRowBackgroundBrush" Color="#F0F2F5"/>
             <SolidColorBrush x:Key="DataGridGridLineBrush" Color="#E8E8E8"/>
@@ -39,8 +41,8 @@
             <SolidColorBrush x:Key="BorderBrush" Color="#3F3F46"/>
             <SolidColorBrush x:Key="ButtonBackgroundBrush" Color="#333337"/>
             <SolidColorBrush x:Key="ButtonHoverBackgroundBrush" Color="#3E3E42"/>
-            <SolidColorBrush x:Key="PrimaryButtonBackgroundBrush" Color="#3884D8"/>
-            <SolidColorBrush x:Key="PrimaryButtonHoverBackgroundBrush" Color="#4A97EB"/>
+            <SolidColorBrush x:Key="PrimaryButtonBackgroundBrush" Color="#34465F"/>
+            <SolidColorBrush x:Key="PrimaryButtonHoverBackgroundBrush" Color="#425879"/>
             <SolidColorBrush x:Key="MenuPopupBackgroundBrush" Color="#2D2D30"/>
             <SolidColorBrush x:Key="MenuHoverBackgroundBrush" Color="#3E3E42"/>
             <SolidColorBrush x:Key="MenuDisabledForegroundBrush" Color="#6A6A6A"/>
@@ -57,6 +59,8 @@
             <SolidColorBrush x:Key="DataGridBackgroundBrush" Color="#252526"/>
             <SolidColorBrush x:Key="DataGridForegroundBrush" Color="#E8E8E8"/>
             <SolidColorBrush x:Key="DataGridAlternatingRowBrush" Color="#2A2D2E"/>
+            <SolidColorBrush x:Key="DataGridHeaderBackgroundBrush" Color="#D5DEEA"/>
+            <SolidColorBrush x:Key="DataGridHeaderForegroundBrush" Color="#16202E"/>
             <SolidColorBrush x:Key="InactiveRowForegroundBrush" Color="#7A7A7A"/>
             <SolidColorBrush x:Key="InactiveRowBackgroundBrush" Color="#2D2D30"/>
             <SolidColorBrush x:Key="DataGridGridLineBrush" Color="#5A5A64"/>

@@ -24,7 +24,8 @@ public sealed class NetworkScanService
 
     public event Action<HostEntry>? HostUpdated;
     public event Action<int, int>? ProgressChanged;
-    public event Action<int, int>? ResidualProgress;
+    /// <summary>Percent complete (0–100) and what Deep scan is doing.</summary>
+    public event Action<double, string>? ResidualProgress;
     public event Action<string>? QuietHostAbandoned;
     public event Action? BackgroundWorkCompleted;
 
@@ -271,7 +272,7 @@ public sealed class NetworkScanService
 
         if (quietIps.Count == 0)
         {
-            ResidualProgress?.Invoke(discovered.Count, 0);
+            ResidualProgress?.Invoke(100, "Finishing details…");
             return;
         }
 
@@ -279,10 +280,18 @@ public sealed class NetworkScanService
         var probeIntervalMs = Math.Min(2000, Math.Max(800, durationMs / 4));
         var abandoned = new ConcurrentDictionary<string, byte>(StringComparer.OrdinalIgnoreCase);
 
+        // The first round of tries fills the first half of the bar, the late passes the second.
+        var expectedMs = (double)(quietIps.Count * QuietStartStaggerMs + durationMs);
+        var started = Environment.TickCount64;
+
         void ReportNow()
         {
             var stillTrying = CountStillTrying(quietIps, discovered, abandoned);
-            ResidualProgress?.Invoke(discovered.Count, stillTrying);
+            if (stillTrying == 0)
+                return;
+
+            var percent = Math.Min(50, (Environment.TickCount64 - started) * 50 / expectedMs);
+            ResidualProgress?.Invoke(percent, $"Deep scan: {stillTrying} address(es) remaining…");
         }
 
         ReportNow();
@@ -315,10 +324,6 @@ public sealed class NetworkScanService
 
         await Task.WhenAll(watches.Append(arpLoop).Append(reporter));
 
-        ResidualProgress?.Invoke(
-            discovered.Count,
-            CountStillTrying(quietIps, discovered, abandoned));
-
         await RunLatePassesAsync(
             targets, pingByIp, macs, discovered, quietIps, advertisedByIp, cancellationToken);
     }
@@ -340,13 +345,19 @@ public sealed class NetworkScanService
         {
             var silent = quietIps.Where(ip => !discovered.ContainsKey(ip.ToString())).ToList();
             if (silent.Count == 0)
-                return;
+                break;
+
+            ResidualProgress?.Invoke(
+                50 + pass * 50.0 / LatePassCount,
+                $"Deep scan: extra try {pass + 1} of {LatePassCount} for sleeping devices…");
 
             await Task.Delay(LatePassPauseMs, cancellationToken);
             await ArpTableService.PrimeArpAsync(silent, LatePassPingTimeoutMs, maxParallelism: 48, cancellationToken);
             await ArpTableService.RefreshArpIntoAsync(macs, cancellationToken);
             PromoteDiscoveredFromArp(targets, pingByIp, macs, discovered, advertisedByIp, cancellationToken);
         }
+
+        ResidualProgress?.Invoke(100, "Finishing details…");
     }
 
     private async Task ArpResidualRefreshLoopAsync(

@@ -30,6 +30,11 @@ Your router's device list is usually a wall of cryptic host names, MAC addresses
 
 ## What's New
 
+### v2.1.1
+
+- **Easier to read:** column headings are bold and stand out from the rows, in dark and light themes.
+- **Better:** the **Deep scan** progress bar is larger and brighter, moves through the whole scan, and says what it is doing.
+
 ### v2.1.0
 
 - **New:** right-click a device and choose **Forget this device** to delete its labels and last-seen history, after confirming.

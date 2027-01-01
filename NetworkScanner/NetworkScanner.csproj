@@ -5,7 +5,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Version>2.1.0</Version>
+    <Version>2.1.1</Version>
     <Product>Network Scanner</Product>
     <Authors>Jeff Molofee</Authors>
     <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>

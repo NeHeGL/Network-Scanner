@@ -28,7 +28,6 @@ public partial class MainViewModel : ObservableObject
     private IReadOnlyList<IPAddress> _targets = [];
     private string _gatewayIp = "";
     private string _localPcIp = "";
-    private int _quietListenInitial;
 
     [ObservableProperty]
     private string _networkRangeMain = "Detecting network…";
@@ -341,7 +340,6 @@ public partial class MainViewModel : ObservableObject
         ScanProgress = 0;
         AliveCount = 0;
         AlertCount = 0;
-        _quietListenInitial = 0;
         UnwireAllEntries();
         _hostIndex.Clear();
         _pendingByIp.Clear();
@@ -394,26 +392,16 @@ public partial class MainViewModel : ObservableObject
 
     private bool CanStopScan() => IsScanning || IsListening;
 
-    private void OnResidualProgress(int found, int stillWatching)
+    private void OnResidualProgress(double percent, string status)
     {
         Dispatcher.UIThread.Invoke(() =>
         {
             if (!IsListening)
                 return;
 
-            if (stillWatching > 0 && _quietListenInitial == 0)
-                _quietListenInitial = stillWatching;
-
-            if (_quietListenInitial > 0 && stillWatching > 0)
-            {
-                IsProgressIndeterminate = false;
-                var finished = _quietListenInitial - stillWatching;
-                ScanProgress = finished * 100.0 / _quietListenInitial;
-            }
-
-            StatusText = stillWatching > 0
-                ? $"Deep scan: {stillWatching} address(es) remaining…"
-                : "Finishing details…";
+            IsProgressIndeterminate = false;
+            ScanProgress = percent;
+            StatusText = status;
         });
     }
 
@@ -440,7 +428,6 @@ public partial class MainViewModel : ObservableObject
             IsProgressIndeterminate = false;
             ShowScanProgressBar = false;
             ScanProgress = 0;
-            _quietListenInitial = 0;
             _scanCts?.Dispose();
             _scanCts = null;
             StatusText = FormatDoneStatus();
