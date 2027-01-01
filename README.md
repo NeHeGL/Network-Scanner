@@ -1,5 +1,7 @@
 # Network Scanner
 
+![Network Scanner in its dark and light themes](app_image.jpg)
+
 **Runs on Windows, Mac and Linux.** Ready-made downloads for each are on the [Releases page](https://github.com/NeHeGL/Network-Scanner/releases/latest). The Mac version hasn't been tried on a real Mac: if you have one, please test it and open an issue.
 
 ## Setup (from the source code)
